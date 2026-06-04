@@ -1,0 +1,28 @@
+{
+  "name": "apis",
+  "version": "0.1.0",
+  "private": true,
+  "description": "API management platform - like Apifox",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "clean": "turbo run clean",
+    "dev:server": "turbo run dev --filter=@apis/server",
+    "dev:client": "turbo run dev --filter=@apis/client",
+    "build:server": "turbo run build --filter=@apis/server",
+    "build:client": "turbo run build --filter=@apis/client"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.0",
+    "typescript": "^5.7.0",
+    "eslint": "^9.0.0",
+    "prettier": "^3.5.0",
+    "@types/node": "^22.0.0"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
