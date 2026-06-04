@@ -6,6 +6,9 @@ export interface IUser {
   _id: string;
   email: string;
   username: string;
+  role: string;
+  type: string;
+  study: boolean;
   avatar?: string;
   locale: string;
   teams: string[];
@@ -44,7 +47,17 @@ export interface ILoginRequest {
   password: string;
 }
 
+/**
+ * YApi-aligned auth response:
+ * Returns uid/email/username/role/type/study + accessToken.
+ * The full user object is NOT returned (YApi compatibility).
+ */
 export interface IAuthResponse {
+  uid: string;
+  email: string;
+  username: string;
+  role: string;
+  type: string;
+  study: boolean;
   accessToken: string;
-  user: IUser;
 }

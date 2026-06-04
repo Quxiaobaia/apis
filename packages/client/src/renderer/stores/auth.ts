@@ -1,5 +1,6 @@
 /**
  * Auth store - Manages authentication state
+ * Aligned with YApi response format
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
@@ -9,8 +10,19 @@ interface AuthState {
   isAuthenticated: boolean;
   user: IUser | null;
   accessToken: string | null;
-  setAuth: (user: IUser, accessToken: string) => void;
+  canRegister: boolean;
+  setAuth: (params: {
+    uid: string;
+    email: string;
+    username: string;
+    role: string;
+    type: string;
+    study: boolean;
+    accessToken: string;
+    user?: IUser;
+  }) => void;
   setAccessToken: (token: string) => void;
+  setCanRegister: (canRegister: boolean) => void;
   logout: () => void;
 }
 
@@ -20,16 +32,29 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       user: null,
       accessToken: null,
+      canRegister: true, // default true, will be updated from API
 
-      setAuth: (user, accessToken) =>
+      setAuth: (params) =>
         set({
           isAuthenticated: true,
-          user,
-          accessToken,
+          user: params.user || {
+            _id: params.uid,
+            email: params.email,
+            username: params.username,
+            role: params.role,
+            type: params.type,
+            study: params.study,
+            createdAt: new Date(),
+            updatedAt: new Date(),
+          } as IUser,
+          accessToken: params.accessToken,
         }),
 
       setAccessToken: (token) =>
         set({ accessToken: token }),
+
+      setCanRegister: (canRegister) =>
+        set({ canRegister }),
 
       logout: () =>
         set({

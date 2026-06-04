@@ -9,3 +9,4 @@ export * from './mock';
 export * from './version';
 export * from './ws';
 export * from './request-history';
+export * from './follow';

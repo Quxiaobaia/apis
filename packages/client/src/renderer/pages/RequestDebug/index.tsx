@@ -19,8 +19,14 @@ import type { RequestBuilderConfig } from '../../components/RequestBuilder/Reque
 import ResponsePanel from '../../components/ResponsePanel/ResponsePanel';
 import type { ResponseData } from '../../components/ResponsePanel/ResponsePanel';
 import { sendDebugRequest } from '../../services/request-debug';
+import {
+  buildScriptContext,
+  executePreScript,
+  executePostScript,
+} from '../../services/script-executor';
 import { useEndpointStore } from '../../stores/endpoint';
 import { useEnvironmentStore, useCurrentEnvironment } from '../../stores/environment';
+import { useGlobalVariableStore, getGlobalVariablesMap } from '../../stores/global-variable';
 import { useProjectStore } from '../../stores/project';
 import { resolveUrl, buildEnvironmentVariables } from '@apis/shared/utils';
 import request from '../../services/request';
@@ -41,6 +47,9 @@ const DEFAULT_CONFIG: RequestBuilderConfig = {
   authValue: '',
   preScript: '// Pre-request script\n',
   postScript: '// Test script after response\npm.test("Status is 200", () => {\n  pm.response.to.have.status(200);\n});\n',
+  proxyEnabled: false,
+  proxyUrl: '',
+  timeout: 30000,
 };
 
 const RequestDebugPage: React.FC = () => {
@@ -54,6 +63,8 @@ const RequestDebugPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [historyVisible, setHistoryVisible] = useState(false);
   const [pinnedOnly, setPinnedOnly] = useState(false);
+  const [scriptLogs, setScriptLogs] = useState<string[]>([]);
+  const [testResults, setTestResults] = useState<Array<{ name: string; passed: boolean; error?: string }>>([]);
   const abortRef = useRef<AbortController | null>(null);
 
   // ─── Stores ─────────────────────────────
@@ -131,16 +142,20 @@ const RequestDebugPage: React.FC = () => {
     setLoading(true);
     setError(null);
     setResponse(null);
+    setScriptLogs([]);
+    setTestResults([]);
 
     const startTime = Date.now();
 
     try {
-      // 解析环境变量
+      // 解析环境变量（含全局变量）
       const envId = useEnvironmentStore.getState().currentEnvironmentId;
       const env = environments.find((e) => e._id === envId);
       const envVars = buildEnvironmentVariables(env as any);
+      const globalVars = getGlobalVariablesMap();
       const { url: resolvedUrl } = resolveUrl(config.url, {
         environment: envVars,
+        global: globalVars,
         local: {},
       });
 
@@ -157,6 +172,24 @@ const RequestDebugPage: React.FC = () => {
         headers['Authorization'] = `Basic ${btoa(config.authValue)}`;
       } else if (config.authType === 'api-key' && config.authValue) {
         headers['X-API-Key'] = config.authValue;
+      }
+
+      // ─── 执行 Pre-request Script ──────────────
+      const preScriptCtx = buildScriptContext(
+        { method: config.method, url: resolvedUrl, headers, body: config.body },
+        envVars,
+        globalVars,
+      );
+
+      const preResult = await executePreScript(config.preScript || '', preScriptCtx);
+      if (preResult.logs.length > 0) {
+        setScriptLogs((prev) => [...prev, ...preResult.logs.map((l) => `[Pre] ${l}`)]);
+      }
+
+      // 应用前置脚本修改的 headers
+      for (const [key, value] of Object.entries(preResult.headers)) {
+        if (value) headers[key] = value;
+        else if (value === '') delete headers[key];
       }
 
       // 构建 queryParams
@@ -178,11 +211,44 @@ const RequestDebugPage: React.FC = () => {
           value: f.value,
           type: 'text' as const,
         })) : undefined,
-        timeout: 30000,
+        timeout: config.timeout || 30000,
+        proxyUrl: config.proxyEnabled ? config.proxyUrl : undefined,
       });
 
       if (result.success && result.data) {
         setResponse(result.data);
+
+        // ─── 执行 Post-response Script ────────────
+        const postScriptCtx = buildScriptContext(
+          { method: config.method, url: resolvedUrl, headers, body: config.body },
+          envVars,
+          globalVars,
+        );
+
+        const responseHeaders: Record<string, string> = {};
+        Object.entries(result.data.headers).forEach(([k, v]) => {
+          responseHeaders[k] = Array.isArray(v) ? v.join(', ') : String(v);
+        });
+
+        const postResult = await executePostScript(
+          config.postScript || '',
+          postScriptCtx,
+          {
+            statusCode: result.data.statusCode,
+            statusMessage: result.data.statusMessage,
+            headers: responseHeaders,
+            body: result.data.body,
+            duration: result.data.duration,
+          },
+        );
+
+        // 合并日志和测试结果
+        if (postResult.logs.length > 0) {
+          setScriptLogs((prev) => [...prev, ...postResult.logs.map((l) => `[Post] ${l}`)]);
+        }
+        if (postResult.testResults.length > 0) {
+          setTestResults(postResult.testResults);
+        }
 
         // 自动保存到历史记录（异步，不阻塞 UI）
         request.post('/api/request-history', {
@@ -205,6 +271,7 @@ const RequestDebugPage: React.FC = () => {
           endpointId: selectedEndpointId || undefined,
           environmentId: envId || undefined,
           environmentName: env?.name || undefined,
+          testResults: postResult.testResults || undefined,
         }).catch(() => {});
       } else {
         setError(result.error?.message || 'Request failed');
@@ -422,6 +489,58 @@ const RequestDebugPage: React.FC = () => {
           >
             <ResponsePanel response={response} loading={loading} error={error} />
           </Card>
+
+          {/* Test Results & Script Logs */}
+          {(testResults.length > 0 || scriptLogs.length > 0) && (
+            <Card
+              size="small"
+              title={
+                <Space>
+                  <span>Tests & Logs</span>
+                  {testResults.length > 0 && (
+                    <Tag color={testResults.every((t) => t.passed) ? 'success' : 'error'}>
+                      {testResults.filter((t) => t.passed).length}/{testResults.length} passed
+                    </Tag>
+                  )}
+                </Space>
+              }
+              style={{ marginTop: 8, maxHeight: 200, overflow: 'auto' }}
+              bodyStyle={{ padding: '8px 16px' }}
+            >
+              {/* Test Results */}
+              {testResults.map((t, i) => (
+                <div key={i} style={{ marginBottom: 4, fontSize: 12 }}>
+                  <Tag color={t.passed ? 'success' : 'error'} style={{ fontSize: 10 }}>
+                    {t.passed ? 'PASS' : 'FAIL'}
+                  </Tag>
+                  <span>{t.name}</span>
+                  {!t.passed && t.error && (
+                    <Typography.Text type="danger" style={{ marginLeft: 8, fontSize: 11 }}>
+                      {t.error}
+                    </Typography.Text>
+                  )}
+                </div>
+              ))}
+
+              {/* Script Logs */}
+              {scriptLogs.length > 0 && (
+                <div style={{
+                  marginTop: testResults.length > 0 ? 8 : 0,
+                  background: '#f5f5f5',
+                  borderRadius: 4,
+                  padding: '4px 8px',
+                  maxHeight: 100,
+                  overflow: 'auto',
+                }}>
+                  {scriptLogs.map((log, i) => (
+                    <div key={i} style={{ fontSize: 11, fontFamily: 'monospace', color: '#666' }}>
+                      {log}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </Card>
+          )}
         </Col>
       </Row>
 

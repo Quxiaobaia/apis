@@ -19,6 +19,14 @@ export class TeamMember {
   joinedAt!: Date;
 }
 
+export class CustomField {
+  @prop({ default: '' })
+  name!: string;
+
+  @prop({ default: false })
+  enable!: boolean;
+}
+
 @index({ owner: 1 })
 @index({ 'members.user': 1 })
 @modelOptions({
@@ -31,10 +39,11 @@ export class TeamMember {
   },
 })
 @post('save', function (doc: TeamClass) {
-  // Sync memberCount
+  // Sync memberCount only if stale, avoid re-entrant save
   if (doc.members && doc.memberCount !== doc.members.length) {
     doc.memberCount = doc.members.length;
-    doc.save();
+    // Use updateOne to avoid triggering save hook again
+    (doc.constructor as any).updateOne({ _id: doc._id }, { memberCount: doc.members.length });
   }
 })
 export class TeamClass {
@@ -58,4 +67,8 @@ export class TeamClass {
 
   @prop({ default: true })
   isActive!: boolean;
+
+  // ---- YApi complementary fields ----
+  @prop({ type: () => CustomField, default: null })
+  customField1?: CustomField | null;
 }

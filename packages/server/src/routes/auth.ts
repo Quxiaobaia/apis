@@ -1,5 +1,6 @@
 /**
  * Auth routes - Registration, Login, Token Refresh
+ * Aligned with YApi response format
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { AuthService } from '../services/auth.service.js';
@@ -10,8 +11,16 @@ const authRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const authService = new AuthService(fastify);
 
   /**
+   * GET /api/auth/can-register
+   * Check if registration is allowed (YApi: yapi.WEBCONFIG.closeRegister)
+   */
+  fastify.get('/can-register', async () => {
+    return { canRegister: authService.canRegister() };
+  });
+
+  /**
    * POST /api/auth/register
-   * Register a new user
+   * Register a new user (YApi: /api/user/reg)
    */
   fastify.post(
     '/register',
@@ -24,13 +33,18 @@ const authRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
       },
     },
     async (request, reply) => {
+      if (!authService.canRegister()) {
+        throw new BadRequestError('禁止注册，请联系管理员');
+      }
+
       const parsed = registerSchema.safeParse(request.body);
       if (!parsed.success) {
         const errors = parsed.error.flatten().fieldErrors;
         throw new BadRequestError('Validation failed', errors);
       }
 
-      const { user, accessToken, refreshToken } = await authService.register(parsed.data);
+      const { user, accessToken, refreshToken, role, type, study } =
+        await authService.register(parsed.data);
 
       // Set refresh token as httpOnly cookie
       reply.setCookie('refreshToken', refreshToken, {
@@ -41,16 +55,22 @@ const authRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
         maxAge: 7 * 24 * 60 * 60, // 7 days
       });
 
+      // YApi-aligned response format
       return reply.status(201).send({
+        uid: (user._id as any).toString(),
+        email: user.email,
+        username: user.username,
+        role,
+        type,
+        study,
         accessToken,
-        user: user.toJSON(),
       });
     },
   );
 
   /**
    * POST /api/auth/login
-   * Login with email and password
+   * Login with email and password (YApi: /api/user/login)
    */
   fastify.post(
     '/login',
@@ -69,7 +89,8 @@ const authRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
         throw new BadRequestError('Validation failed', errors);
       }
 
-      const { user, accessToken, refreshToken } = await authService.login(parsed.data);
+      const { user, accessToken, refreshToken, role, type, study } =
+        await authService.login(parsed.data);
 
       // Set refresh token as httpOnly cookie
       reply.setCookie('refreshToken', refreshToken, {
@@ -80,9 +101,15 @@ const authRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
         maxAge: 7 * 24 * 60 * 60, // 7 days
       });
 
+      // YApi-aligned response format
       return reply.status(200).send({
+        uid: (user._id as any).toString(),
+        email: user.email,
+        username: user.username,
+        role,
+        type,
+        study,
         accessToken,
-        user: user.toJSON(),
       });
     },
   );

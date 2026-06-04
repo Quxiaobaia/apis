@@ -13,6 +13,7 @@ import {
   Typography,
   Tooltip,
   message,
+  Switch,
 } from 'antd';
 import {
   SendOutlined,
@@ -43,6 +44,9 @@ export interface RequestBuilderConfig {
   authValue: string;
   preScript: string;
   postScript: string;
+  proxyEnabled: boolean;
+  proxyUrl: string;
+  timeout: number;
 }
 
 interface RequestBuilderProps {
@@ -273,6 +277,11 @@ const RequestBuilder: React.FC<RequestBuilderProps> = ({
         </div>
       ),
     },
+    {
+      key: 'settings',
+      label: 'Settings',
+      children: <SettingsEditor config={config} update={update} />,
+    },
   ];
 
   return (
@@ -431,6 +440,60 @@ const AuthEditor: React.FC<{
         onChange={(e) => update({ authValue: e.target.value })}
       />
     )}
+  </div>
+);
+
+// ─── Settings Editor 子组件 ─────────────────
+const SettingsEditor: React.FC<{
+  config: RequestBuilderConfig;
+  update: (partial: Partial<RequestBuilderConfig>) => void;
+}> = ({ config, update }) => (
+  <div style={{ maxWidth: 500 }}>
+    <Typography.Title level={5} style={{ marginBottom: 16 }}>
+      Request Settings
+    </Typography.Title>
+
+    {/* Proxy */}
+    <div style={{ marginBottom: 20 }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+        <Space>
+          <Typography.Text strong>Proxy</Typography.Text>
+          <Switch
+            checked={config.proxyEnabled}
+            onChange={(v) => update({ proxyEnabled: v })}
+            size="small"
+          />
+        </Space>
+        <Typography.Text type="secondary" style={{ fontSize: 12 }}>
+          {config.proxyEnabled ? 'Enabled' : 'Disabled'}
+        </Typography.Text>
+      </div>
+      <Input
+        placeholder="http://127.0.0.1:8888"
+        value={config.proxyUrl}
+        onChange={(e) => update({ proxyUrl: e.target.value })}
+        disabled={!config.proxyEnabled}
+        addonBefore="Proxy URL"
+      />
+      <Typography.Text type="secondary" style={{ fontSize: 11, display: 'block', marginTop: 4 }}>
+        System proxy or custom proxy (e.g., http://127.0.0.1:8888)
+      </Typography.Text>
+    </div>
+
+    {/* Timeout */}
+    <div style={{ marginBottom: 20 }}>
+      <Typography.Text strong style={{ display: 'block', marginBottom: 8 }}>
+        Timeout (ms)
+      </Typography.Text>
+      <Input
+        type="number"
+        placeholder="30000"
+        value={config.timeout}
+        onChange={(e) => update({ timeout: parseInt(e.target.value) || 30000 })}
+        addonAfter="ms"
+        style={{ width: 200 }}
+      />
+    </div>
   </div>
 );
 

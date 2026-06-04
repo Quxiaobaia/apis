@@ -4,6 +4,8 @@
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { ProjectService } from '../services/project.service.js';
 import { requireProjectRole, requireTeamRole } from '../services/rbac.service.js';
+import { ProjectModel } from '../models/index.js';
+import crypto from 'crypto';
 
 const projectRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const projectService = new ProjectService();
@@ -119,6 +121,98 @@ const projectRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
     async (request) => {
       const { projectId, userId } = request.params as { projectId: string; userId: string };
       return projectService.removeMember(projectId, userId);
+    },
+  );
+
+  // ---- YApi-style project endpoints ----
+
+  /**
+   * GET /api/projects/:projectId/env
+   * Get project environment variables
+   */
+  fastify.get(
+    '/:projectId/env',
+    { preHandler: [fastify.authenticate, requireProjectRole('viewer')] },
+    async (request) => {
+      const { projectId } = request.params as { projectId: string };
+      const project = await ProjectModel.findById(projectId).select('env').lean();
+      if (!project) throw new Error('Project not found');
+      return (project as any).env || [];
+    },
+  );
+
+  /**
+   * POST /api/projects/:projectId/env
+   * Update project environment variables
+   */
+  fastify.post(
+    '/:projectId/env',
+    { preHandler: [fastify.authenticate, requireProjectRole('editor')] },
+    async (request) => {
+      const { projectId } = request.params as { projectId: string };
+      const body = request.body as Array<Record<string, unknown>>;
+      await ProjectModel.findByIdAndUpdate(projectId, { env: body });
+      return { success: true };
+    },
+  );
+
+  /**
+   * GET /api/projects/:projectId/tag
+   * Get project tags
+   */
+  fastify.get(
+    '/:projectId/tag',
+    { preHandler: [fastify.authenticate, requireProjectRole('viewer')] },
+    async (request) => {
+      const { projectId } = request.params as { projectId: string };
+      const project = await ProjectModel.findById(projectId).select('tag').lean();
+      if (!project) throw new Error('Project not found');
+      return (project as any).tag || [];
+    },
+  );
+
+  /**
+   * POST /api/projects/:projectId/tag
+   * Update project tags
+   */
+  fastify.post(
+    '/:projectId/tag',
+    { preHandler: [fastify.authenticate, requireProjectRole('editor')] },
+    async (request) => {
+      const { projectId } = request.params as { projectId: string };
+      const body = request.body as Array<Record<string, unknown>>;
+      await ProjectModel.findByIdAndUpdate(projectId, { tag: body });
+      return { success: true };
+    },
+  );
+
+  /**
+   * GET /api/projects/:projectId/token
+   * Get project OpenAPI token
+   */
+  fastify.get(
+    '/:projectId/token',
+    { preHandler: [fastify.authenticate, requireProjectRole('admin')] },
+    async (request) => {
+      const { projectId } = request.params as { projectId: string };
+      const project = await ProjectModel.findById(projectId).select('openApiToken').lean();
+      if (!project) throw new Error('Project not found');
+      return { token: (project as any).openApiToken || '' };
+    },
+  );
+
+  /**
+   * POST /api/projects/:projectId/token/refresh
+   * Refresh project OpenAPI token
+   */
+  fastify.post(
+    '/:projectId/token/refresh',
+    { preHandler: [fastify.authenticate, requireProjectRole('admin')] },
+    async (request) => {
+      const { projectId } = request.params as { projectId: string };
+      const newToken = crypto.randomBytes(32).toString('hex');
+      await ProjectModel.findByIdAndUpdate(projectId, { openApiToken: newToken });
+      return { token: newToken };
     },
   );
 };

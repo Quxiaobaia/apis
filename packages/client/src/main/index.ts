@@ -10,6 +10,7 @@ import { IncomingHttpHeaders } from 'http';
 import FormData from 'form-data';
 import { Readable } from 'stream';
 import { electronApp, optimizer, is } from '@electron-toolkit/utils';
+import * as vm from 'vm';
 
 // ─────────────────────────────────────────────
 // 类型定义
@@ -234,6 +235,239 @@ async function setCookies(url: string, cookieHeader: string): Promise<void> {
 }
 
 // ─────────────────────────────────────────────
+// 脚本沙箱执行（vm 模块）
+// ─────────────────────────────────────────────
+
+interface ScriptContext {
+  request: { method: string; url: string; headers: Record<string, string>; body?: string };
+  environment: Record<string, string>;
+  globals: Record<string, string>;
+  variables: Record<string, string>;
+}
+
+function createPmAPI(context: ScriptContext, response?: any) {
+  const logs: string[] = [];
+  const testResults: Array<{ name: string; passed: boolean; error?: string }> = [];
+  const mutatedEnv: Record<string, string> = {};
+  const mutatedGlobals: Record<string, string> = {};
+  const mutatedVars: Record<string, string> = {};
+  const mutatedHeaders: Record<string, string> = {};
+
+  const pm = {
+    environment: {
+      get: (key: string) => context.environment[key] || '',
+      set: (key: string, value: string) => { mutatedEnv[key] = value; context.environment[key] = value; },
+      has: (key: string) => key in context.environment,
+      unset: (key: string) => { delete context.environment[key]; },
+      toObject: () => ({ ...context.environment }),
+      clear: () => { for (const k of Object.keys(context.environment)) delete context.environment[k]; },
+    },
+    globals: {
+      get: (key: string) => context.globals[key] || '',
+      set: (key: string, value: string) => { mutatedGlobals[key] = value; context.globals[key] = value; },
+      has: (key: string) => key in context.globals,
+      unset: (key: string) => { delete context.globals[key]; },
+      toObject: () => ({ ...context.globals }),
+      clear: () => { for (const k of Object.keys(context.globals)) delete context.globals[k]; },
+    },
+    variables: {
+      get: (key: string) => context.variables[key] || '',
+      set: (key: string, value: string) => { mutatedVars[key] = value; context.variables[key] = value; },
+      has: (key: string) => key in context.variables,
+      unset: (key: string) => { delete context.variables[key]; },
+      toObject: () => ({ ...context.variables }),
+      clear: () => { for (const k of Object.keys(context.variables)) delete context.variables[k]; },
+    },
+    request: {
+      ...context.request,
+      headers: {
+        add: (header: { key: string; value: string }) => {
+          mutatedHeaders[header.key.toLowerCase()] = header.value;
+        },
+        upsert: (header: { key: string; value: string }) => {
+          mutatedHeaders[header.key.toLowerCase()] = header.value;
+        },
+        remove: (key: string) => {
+          mutatedHeaders[key.toLowerCase()] = '';
+        },
+      },
+    },
+    test: (name: string, fn: () => void) => {
+      try {
+        fn();
+        testResults.push({ name, passed: true });
+      } catch (err: any) {
+        testResults.push({ name, passed: false, error: err.message });
+      }
+    },
+    expect: (actual: any) => ({
+      to: {
+        be: {
+          a: (_type: string) => { /* skip */ },
+          an: (_type: string) => { /* skip */ },
+          true: () => { if (actual !== true) throw new Error(`Expected true but got ${actual}`); },
+          false: () => { if (actual !== false) throw new Error(`Expected false but got ${actual}`); },
+          null: () => { if (actual !== null) throw new Error(`Expected null but got ${actual}`); },
+        },
+        have: {
+          status: (code: number) => {
+            if (actual !== code) throw new Error(`Expected status ${code} but got ${actual}`);
+          },
+          header: (name: string, value?: string) => {
+            if (value !== undefined) {
+              if (String(actual).toLowerCase() !== String(value).toLowerCase())
+                throw new Error(`Expected header ${name}: ${value} but got ${actual}`);
+            }
+          },
+          body: (expected: string) => {
+            if (!String(actual).includes(expected))
+              throw new Error(`Expected body to contain "${expected}"`);
+          },
+          jsonBody: (path?: string) => {
+            try {
+              const json = typeof actual === 'string' ? JSON.parse(actual) : actual;
+              if (path && !hasPath(json, path))
+                throw new Error(`JSON path "${path}" not found in response body`);
+            } catch (e: any) {
+              if (e.message.startsWith('Expected') || e.message.startsWith('JSON')) throw e;
+              throw new Error('Response body is not valid JSON');
+            }
+          },
+        },
+        equal: (expected: any) => {
+          if (actual !== expected) throw new Error(`Expected ${JSON.stringify(expected)} but got ${JSON.stringify(actual)}`);
+        },
+        include: (expected: any) => {
+          if (typeof actual === 'string') {
+            if (!actual.includes(String(expected)))
+              throw new Error(`Expected string to include "${expected}"`);
+          } else if (Array.isArray(actual)) {
+            if (!actual.includes(expected))
+              throw new Error(`Expected array to include ${JSON.stringify(expected)}`);
+          } else {
+            throw new Error('include() only works with strings and arrays');
+          }
+        },
+        match: (regex: RegExp) => {
+          if (!regex.test(String(actual)))
+            throw new Error(`Expected "${String(actual)}" to match ${regex}`);
+        },
+      },
+    }),
+    response: response ? {
+      code: response.statusCode,
+      status: response.statusMessage || '',
+      headers: response.headers || {},
+      body: response.body || '',
+      responseTime: response.duration || 0,
+      text: () => response.body || '',
+      json: () => {
+        try { return JSON.parse(response.body || '{}'); }
+        catch { return {}; }
+      },
+      to: {
+        have: {
+          status: (code: number) => {
+            if (response.statusCode !== code) throw new Error(`Expected status ${code} but got ${response.statusCode}`);
+          },
+          header: (name: string, value?: string) => {
+            if (value !== undefined) {
+              const actualVal = response.headers?.[name.toLowerCase()] || response.headers?.[name] || '';
+              if (String(actualVal).toLowerCase() !== String(value).toLowerCase())
+                throw new Error(`Expected header ${name}: ${value} but got ${actualVal}`);
+            }
+          },
+          body: (expected: string) => {
+            if (!(response.body || '').includes(expected))
+              throw new Error(`Expected response body to contain "${expected}"`);
+          },
+          jsonBody: (path?: string) => {
+            try {
+              const json = typeof response.body === 'string' ? JSON.parse(response.body) : response.body;
+              if (path && !hasPath(json, path))
+                throw new Error(`JSON path "${path}" not found in response body`);
+            } catch (e: any) {
+              if (e.message.startsWith('Expected') || e.message.startsWith('JSON')) throw e;
+              throw new Error('Response body is not valid JSON');
+            }
+          },
+        },
+      },
+    } : undefined,
+    console: {
+      log: (...args: any[]) => { logs.push(args.map(String).join(' ')); },
+      warn: (...args: any[]) => { logs.push('[WARN] ' + args.map(String).join(' ')); },
+      error: (...args: any[]) => { logs.push('[ERROR] ' + args.map(String).join(' ')); },
+      info: (...args: any[]) => { logs.push('[INFO] ' + args.map(String).join(' ')); },
+    },
+  };
+
+  return { pm, testResults, logs, mutatedEnv, mutatedGlobals, mutatedVars, mutatedHeaders };
+}
+
+function hasPath(obj: any, path: string): boolean {
+  try {
+    const keys = path.split('.');
+    let current = obj;
+    for (const key of keys) {
+      if (current === undefined || current === null) return false;
+      if (/^\d+$/.test(key)) {
+        current = current[parseInt(key)];
+      } else {
+        current = current[key];
+      }
+    }
+    return current !== undefined;
+  } catch { return false; }
+}
+
+function runScriptInSandbox(script: string, context: ScriptContext, response?: any): {
+  testResults: Array<{ name: string; passed: boolean; error?: string }>;
+  logs: string[];
+  mutatedEnv: Record<string, string>;
+  mutatedGlobals: Record<string, string>;
+  mutatedVars: Record<string, string>;
+  mutatedHeaders: Record<string, string>;
+} {
+  const { pm, testResults, logs, mutatedEnv, mutatedGlobals, mutatedVars, mutatedHeaders } =
+    createPmAPI(context, response);
+
+  const sandbox = {
+    pm,
+    console: pm.console,
+    setTimeout: (fn: () => void, ms?: number) => {
+      if (ms && ms > 5000) ms = 5000; // max 5s
+      return setTimeout(fn, ms);
+    },
+    JSON,
+    Math,
+    Date,
+    parseInt,
+    parseFloat,
+    isNaN,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    RegExp,
+    encodeURIComponent,
+    decodeURIComponent,
+  };
+
+  try {
+    const scriptOptions: vm.ScriptOptions = { filename: 'pre-request-script.js' };
+    const compiled = new vm.Script(script, scriptOptions);
+    const ctx = vm.createContext(sandbox);
+    compiled.runInContext(ctx, { timeout: 10000 });
+  } catch (err: any) {
+    logs.push('[ERROR] Script execution failed: ' + err.message);
+  }
+
+  return { testResults, logs, mutatedEnv, mutatedGlobals, mutatedVars, mutatedHeaders };
+}
+
+// ─────────────────────────────────────────────
 // 窗口创建
 // ─────────────────────────────────────────────
 function createWindow(): void {
@@ -354,6 +588,34 @@ app.whenReady().then(() => {
       await session.defaultSession.cookies.clearStorageData();
     }
     return { success: true };
+  });
+
+  // ════════════════════════════════════════════
+  // IPC: 执行前置脚本（Pre-request Script）
+  // ════════════════════════════════════════════
+  ipcMain.handle('run-pre-script', async (_event, script: string, context: ScriptContext) => {
+    const result = runScriptInSandbox(script, context);
+    return {
+      variables: result.mutatedVars,
+      environment: result.mutatedEnv,
+      globals: result.mutatedGlobals,
+      headers: result.mutatedHeaders,
+      logs: result.logs,
+    };
+  });
+
+  // ════════════════════════════════════════════
+  // IPC: 执行后置脚本（Post-response Script）
+  // ════════════════════════════════════════════
+  ipcMain.handle('run-post-script', async (_event, script: string, context: ScriptContext, response: any) => {
+    const result = runScriptInSandbox(script, context, response);
+    return {
+      variables: result.mutatedVars,
+      environment: result.mutatedEnv,
+      globals: result.mutatedGlobals,
+      testResults: result.testResults,
+      logs: result.logs,
+    };
   });
 
   // ════════════════════════════════════════════

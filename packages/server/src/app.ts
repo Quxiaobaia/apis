@@ -30,6 +30,12 @@ import environmentRoutes from './routes/environment.js';
 import mockRoutes from './routes/mock.js';
 import versionRoutes from './routes/version.js';
 import requestHistoryRoutes from './routes/request-history.js';
+import globalVariableRoutes from './routes/global-variable.js';
+import testSuiteRoutes from './routes/test-suite.js';
+import docsExportRoutes from './routes/docs-export.js';
+import dataImportRoutes from './routes/data-import.js';
+import testCaseRoutes from './routes/test-case.js';
+import logRoutes from './routes/log.js';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const config = getConfig();
@@ -116,6 +122,12 @@ export async function buildApp(): Promise<FastifyInstance> {
   fastify.register(mockRoutes, { prefix: '/api/mock' });
   fastify.register(versionRoutes, { prefix: '/api/versions' });
   fastify.register(requestHistoryRoutes, { prefix: '/api/request-history' });
+  fastify.register(globalVariableRoutes, { prefix: '/api/globals' });
+  fastify.register(testSuiteRoutes, { prefix: '/api' });
+  fastify.register(testCaseRoutes, { prefix: '/api/test-cases' });
+  fastify.register(logRoutes, { prefix: '/api/logs' });
+  fastify.register(docsExportRoutes, { prefix: '/api' });
+  fastify.register(dataImportRoutes, { prefix: '/api' });
 
   // Setup WebSocket namespaces after socket.io plugin is registered
   fastify.ready().then(() => {

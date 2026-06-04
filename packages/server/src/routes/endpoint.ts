@@ -1,9 +1,11 @@
 /**
- * Endpoint routes - API endpoint CRUD
+ * Endpoint routes - API endpoint CRUD + YApi-style cat_menu
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
 import { EndpointService } from '../services/endpoint.service.js';
 import { requireProjectRole } from '../services/rbac.service.js';
+import { ApiGroupModel } from '../models/index.js';
+import { ApiEndpointModel } from '../models/index.js';
 
 const endpointRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const endpointService = new EndpointService();
@@ -82,7 +84,6 @@ const endpointRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
       const { endpointId } = request.params as { endpointId: string };
       const userId = (request.user as any).userId;
       const body = request.body as Record<string, unknown>;
-
       return endpointService.update(endpointId, body, userId);
     },
   );
@@ -112,6 +113,63 @@ const endpointRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
       const body = request.body as { items: { id: string; sort: number; group?: string }[] };
       await endpointService.batchSort(body.items);
       return { success: true };
+    },
+  );
+
+  /**
+   * GET /api/endpoints/cat_menu/:projectId
+   * Get interface tree menu (YApi style: categories + endpoints flat list)
+   */
+  fastify.get(
+    '/cat_menu/:projectId',
+    { preHandler: [fastify.authenticate, requireProjectRole('viewer')] },
+    async (request) => {
+      const { projectId } = request.params as { projectId: string };
+      const categories = await ApiGroupModel.find({ project: projectId })
+        .sort({ sort: 1, createdAt: 1 })
+        .lean();
+      const endpoints = await ApiEndpointModel.find({ project: projectId })
+        .sort({ sort: 1, createdAt: 1 })
+        .lean();
+      return {
+        categories: categories.map(cat => ({
+          _id: cat._id,
+          name: cat.name,
+          project: cat.project,
+          parent: cat.parent,
+          sort: cat.sort,
+          desc: cat.description,
+        })),
+        endpoints: endpoints.map((ep: any) => ({
+          _id: ep._id,
+          name: ep.name,
+          method: ep.method,
+          path: ep.path,
+          group: ep.group,
+          project: ep.project,
+          sort: ep.sort,
+          status: ep.status,
+          apiOpened: ep.apiOpened || false,
+        })),
+      };
+    },
+  );
+
+  /**
+   * GET /api/endpoints/list_cat/:projectId
+   * List endpoints grouped by category (YApi style)
+   */
+  fastify.get(
+    '/list_cat/:projectId',
+    { preHandler: [fastify.authenticate, requireProjectRole('viewer')] },
+    async (request) => {
+      const { projectId } = request.params as { projectId: string };
+      const { catId } = request.query as { catId?: string };
+      const query: Record<string, unknown> = { project: projectId };
+      if (catId) query.group = catId;
+      return ApiEndpointModel.find(query)
+        .sort({ sort: 1, createdAt: 1 })
+        .lean();
     },
   );
 };

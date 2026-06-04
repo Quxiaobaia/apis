@@ -53,6 +53,12 @@ const api = {
   clearCookies: (url?: string): Promise<{ success: boolean }> =>
     ipcRenderer.invoke('clear-cookies', url),
 
+  // 脚本执行（Pre-request / Post-response sandbox）
+  runPreScript: (script: string, context: any): Promise<any> =>
+    ipcRenderer.invoke('run-pre-script', script, context),
+  runPostScript: (script: string, context: any, response: any): Promise<any> =>
+    ipcRenderer.invoke('run-post-script', script, context, response),
+
   // 应用信息
   getAppVersion: (): Promise<string> => ipcRenderer.invoke('get-app-version'),
   getPlatform: (): string => process.platform,

@@ -23,6 +23,10 @@ export type BodyContentType =
   | 'raw'
   | 'binary';
 
+export type ReqBodyType = 'form' | 'json' | 'text' | 'file' | 'raw';
+
+export type ResBodyType = 'json' | 'text' | 'xml' | 'raw' | 'json-schema';
+
 export interface IParamSchema {
   name: string;
   type: ParamType;
@@ -56,6 +60,41 @@ export interface ITag {
   value: string;
 }
 
+// ---- YApi-style field types ----
+
+export interface IKeyValueItem {
+  name: string;
+  value: string;
+  example?: string;
+  desc?: string;
+  required?: string; // '1' | '0'
+}
+
+export interface IHeaderItem {
+  name: string;
+  value: string;
+  example?: string;
+  desc?: string;
+  required?: string; // '1' | '0'
+}
+
+export interface IFormItem {
+  name: string;
+  type?: string; // 'text' | 'file'
+  example?: string;
+  value?: string;
+  desc?: string;
+  required?: string; // '1' | '0'
+}
+
+export interface IPathParamItem {
+  name: string;
+  desc?: string;
+  example?: string;
+}
+
+// ---- Main Endpoint interface ----
+
 export interface IApiEndpoint {
   _id: string;
   name: string;
@@ -80,6 +119,23 @@ export interface IApiEndpoint {
   lastEditedBy?: string;
   createdAt: string;
   updatedAt: string;
+
+  // YApi-style direct fields
+  markdown?: string;
+  devStatus?: 'undone' | 'done';
+  reqQuery?: IKeyValueItem[];
+  reqHeaders?: IHeaderItem[];
+  reqParams?: IPathParamItem[];
+  reqBodyType?: ReqBodyType;
+  reqBodyForm?: IFormItem[];
+  reqBodyOther?: string;
+  reqBodyIsJsonSchema?: boolean;
+  resBodyType?: ResBodyType;
+  resBody?: string;
+  resBodyIsJsonSchema?: boolean;
+  queryPath?: { path?: string; params?: IKeyValueItem[] };
+  apiOpened?: boolean;
+  customFieldValue?: string;
 }
 
 export interface ICreateEndpoint {
@@ -102,4 +158,18 @@ export interface IUpdateEndpoint {
   tags?: ITag[];
   request?: Partial<IApiEndpoint['request']>;
   responses?: IResponseSchema[];
+  // YApi-style fields
+  markdown?: string;
+  devStatus?: 'undone' | 'done';
+  reqQuery?: IKeyValueItem[];
+  reqHeaders?: IHeaderItem[];
+  reqParams?: IPathParamItem[];
+  reqBodyType?: ReqBodyType;
+  reqBodyForm?: IFormItem[];
+  reqBodyOther?: string;
+  reqBodyIsJsonSchema?: boolean;
+  resBodyType?: ResBodyType;
+  resBody?: string;
+  resBodyIsJsonSchema?: boolean;
+  apiOpened?: boolean;
 }

@@ -4,6 +4,48 @@
 import { prop, modelOptions, index } from '@typegoose/typegoose';
 import { Types, Schema } from 'mongoose';
 
+// ---- YApi-style embedded schemas ----
+
+export class ProjectEnvHeader {
+  @prop({ required: true, default: '' })
+  name!: string;
+
+  @prop({ required: true, default: '' })
+  value!: string;
+}
+
+export class ProjectEnvGlobal {
+  @prop({ required: true, default: '' })
+  name!: string;
+
+  @prop({ required: true, default: '' })
+  value!: string;
+}
+
+export class ProjectEnv {
+  @prop({ required: true, default: '' })
+  name!: string;
+
+  @prop({ default: '' })
+  domain!: string;
+
+  @prop({ type: () => [ProjectEnvHeader], default: [] })
+  header!: ProjectEnvHeader[];
+
+  @prop({ type: () => [ProjectEnvGlobal], default: [] })
+  global!: ProjectEnvGlobal[];
+}
+
+export class ProjectTag {
+  @prop({ required: true, default: '' })
+  name!: string;
+
+  @prop({ default: '' })
+  desc!: string;
+}
+
+// ---- Permission & Settings (keep existing) ----
+
 export class ProjectPermission {
   @prop({ required: true, type: () => Types.ObjectId, ref: 'UserClass' })
   user!: Types.ObjectId;
@@ -71,4 +113,45 @@ export class ProjectClass {
 
   @prop({ default: false })
   isArchived!: boolean;
+
+  // ---- YApi-style fields ----
+
+  @prop({ default: '' })
+  basepath!: string;
+
+  @prop({ type: () => [ProjectEnv], default: [] })
+  env!: ProjectEnv[];
+
+  @prop({ default: '' })
+  preScript!: string;
+
+  @prop({ default: '' })
+  afterScript!: string;
+
+  @prop({ default: '' })
+  projectMockScript!: string;
+
+  @prop({ default: false })
+  isMockOpen!: boolean;
+
+  @prop({ default: true })
+  isJson5!: boolean;
+
+  @prop({ type: () => [ProjectTag], default: [] })
+  tag!: ProjectTag[];
+
+  @prop({ default: true })
+  switchNotice!: boolean;
+
+  @prop({ default: false })
+  strictMode!: boolean;
+
+  @prop({ default: '' })
+  icon!: string;
+
+  @prop({ default: '' })
+  color!: string;
+
+  @prop({ default: '' })
+  openApiToken!: string;
 }

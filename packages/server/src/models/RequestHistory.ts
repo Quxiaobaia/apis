@@ -16,7 +16,10 @@ export class FormDataField {
   type!: 'text' | 'file';
 }
 
-@modelOptions({ schemaOptions: { collection: 'request_histories', timestamps: true } })
+@modelOptions({
+  schemaOptions: { collection: 'request_histories', timestamps: true },
+  options: { allowMixed: 0 },
+})
 @index({ userId: 1, startedAt: -1 })
 @index({ userId: 1, endpointId: 1, startedAt: -1 })
 @index({ userId: 1, projectId: 1, startedAt: -1 })
