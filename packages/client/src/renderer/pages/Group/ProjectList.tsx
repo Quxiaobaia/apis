@@ -16,10 +16,10 @@ import {
   ExportOutlined,
 } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { projectApi } from '../../../services/project';
-import { teamApi } from '../../../services/team';
-import { useTeamStore } from '../../../stores/team';
-import { useAuthStore } from '../../../stores/auth';
+import { projectApi } from '../../services/project';
+import { teamApi } from '../../services/team';
+import { useTeamStore } from '../../stores/team';
+import { useAuthStore } from '../../stores/auth';
 
 const { Search } = Input;
 const { Paragraph } = Typography;

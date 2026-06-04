@@ -3,7 +3,7 @@
  */
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { ITeam } from '../../services/team';
+import { teamApi, type ITeam } from '../services/team';
 
 interface TeamState {
   myTeams: ITeam[];
@@ -21,13 +21,16 @@ export const useTeamStore = create<TeamState>()(
       myTeams: [],
       currentTeamId: null,
       loading: false,
+
       setMyTeams: (teams) => set({ myTeams: teams }),
+
       setCurrentTeamId: (teamId) => set({ currentTeamId: teamId }),
+
       setLoading: (loading) => set({ loading }),
+
       loadMyTeams: async () => {
         set({ loading: true });
         try {
-          const { teamApi } = await import('../../services/team');
           const res = await teamApi.getMyTeams();
           set({ myTeams: res.data || [], loading: false });
         } catch {

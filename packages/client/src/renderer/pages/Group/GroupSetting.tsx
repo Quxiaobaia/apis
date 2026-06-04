@@ -3,8 +3,8 @@
  */
 import React, { useEffect, useState } from 'react';
 import { Form, Input, Button, Switch, message, Tag, Space } from 'antd';
-import { useTeamStore } from '../../../stores/team';
-import { teamApi } from '../../../services/team';
+import { useTeamStore } from '../../stores/team';
+import { teamApi } from '../../services/team';
 
 const { TextArea } = Input;
 

@@ -4,8 +4,8 @@
 import React, { useEffect, useState } from 'react';
 import { Timeline, Spin, Empty, Tag } from 'antd';
 import { ClockCircleOutlined, PlusOutlined, EditOutlined, DeleteOutlined, UserOutlined } from '@ant-design/icons';
-import { useTeamStore } from '../../../stores/team';
-import { teamApi } from '../../../services/team';
+import { useTeamStore } from '../../stores/team';
+import { teamApi } from '../../services/team';
 
 interface LogItem {
   _id: number;

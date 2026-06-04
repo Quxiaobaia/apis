@@ -4,9 +4,9 @@
 import React, { useState, useEffect } from 'react';
 import { Input, Modal, message, Tooltip, Popover } from 'antd';
 import { PlusOutlined, TeamOutlined, EditOutlined, DeleteOutlined, SearchOutlined } from '@ant-design/icons';
-import { teamApi } from '../../../services/team';
-import { useTeamStore } from '../../../stores/team';
-import { useAuthStore } from '../../../stores/auth';
+import { teamApi } from '../../services/team';
+import { useTeamStore } from '../../stores/team';
+import { useAuthStore } from '../../stores/auth';
 import './GroupList.scss';
 
 const { Search } = Input;

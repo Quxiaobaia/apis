@@ -4,8 +4,8 @@
 import React, { useEffect, useState } from 'react';
 import { Table, Button, Input, Tag, message, Modal, AutoComplete } from 'antd';
 import { PlusOutlined, UserOutlined } from '@ant-design/icons';
-import { teamApi } from '../../../services/team';
-import { useTeamStore } from '../../../stores/team';
+import { teamApi } from '../../services/team';
+import { useTeamStore } from '../../stores/team';
 
 interface Member {
   uid: number;
