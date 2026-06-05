@@ -2,8 +2,8 @@
  * Project service - Business logic for project management
  */
 import { Types } from 'mongoose';
-import { ProjectModel } from '../models/index.js';
-import { NotFoundError, ConflictError } from '../utils/errors.js';
+import { ProjectModel } from '../models';
+import { NotFoundError, ConflictError } from '../utils/errors';
 import type { ProjectRole } from '@apis/shared';
 
 export class ProjectService {
@@ -78,7 +78,7 @@ export class ProjectService {
     const project = await ProjectModel.findById(projectId);
     if (!project) throw new NotFoundError('Project', projectId);
 
-    const isMember = project.members.some((m) => m.toString() === userId);
+    const isMember = project.members.some((m: any) => m.toString() === userId);
     if (isMember) throw new ConflictError('User is already a project member');
 
     project.members.push(new Types.ObjectId(userId));
@@ -92,25 +92,76 @@ export class ProjectService {
     const project = await ProjectModel.findById(projectId);
     if (!project) throw new NotFoundError('Project', projectId);
 
-    project.members = project.members.filter((m) => m.toString() !== userId) as any;
+    project.members = project.members.filter((m: any) => m.toString() !== userId) as any;
     project.permissions = project.permissions.filter(
-      (p) => p.user.toString() !== userId,
+      (p: any) => p.user.toString() !== userId,
     ) as any;
     await project.save();
 
     return project;
   }
 
-  async updateMemberRole(projectId: string, userId: string, role: ProjectRole) {
+  async changeMemberRole(projectId: string, userId: string, role: string) {
     const project = await ProjectModel.findById(projectId);
     if (!project) throw new NotFoundError('Project', projectId);
 
-    const permission = project.permissions.find((p) => p.user.toString() === userId);
+    const permission = project.permissions.find((p: any) => p.user.toString() === userId);
     if (!permission) throw new NotFoundError('Project member', userId);
 
-    permission.role = role;
+    permission.role = role as any;
     await project.save();
 
     return project;
+  }
+
+  async changeMemberEmailNotice(projectId: string, userId: string, emailNotice: boolean) {
+    const project = await ProjectModel.findById(projectId);
+    if (!project) throw new NotFoundError('Project', projectId);
+
+    const member = (project as any).yapi_members?.find(
+      (m: any) => String(m.uid) === userId || m.uid === userId,
+    );
+    if (member) {
+      member.email_notice = emailNotice;
+      await project.save();
+    }
+
+    return project;
+  }
+
+  // ---- Data management ----
+
+  async deleteAllEndpoints(projectId: string): Promise<number> {
+    const { ApiEndpointModel } = await import('../models');
+    const result = await ApiEndpointModel.deleteMany({ project: projectId });
+    return result.deletedCount || 0;
+  }
+
+  async deleteAllDataModels(projectId: string): Promise<number> {
+    try {
+      const { DataModelModel } = await import('../models');
+      if (!DataModelModel) return 0;
+      const result = await DataModelModel.deleteMany({ project: projectId });
+      return result.deletedCount || 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  async deleteAllTestCols(projectId: string): Promise<number> {
+    const { InterfaceColModel } = await import('../models');
+    const result = await InterfaceColModel.deleteMany({ project_id: projectId });
+    return result.deletedCount || 0;
+  }
+
+  async deleteAllMockLogs(projectId: string): Promise<number> {
+    try {
+      const { MockRequestLogModel } = await import('../models');
+      if (!MockRequestLogModel) return 0;
+      const result = await MockRequestLogModel.deleteMany({ projectId });
+      return result.deletedCount || 0;
+    } catch {
+      return 0;
+    }
   }
 }

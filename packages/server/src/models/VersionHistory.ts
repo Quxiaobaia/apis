@@ -16,10 +16,9 @@ import { Types, Schema as MongooseSchema } from 'mongoose';
   },
 })
 export class VersionHistoryClass {
-  @prop({
-    required: true,
+  @prop({ type: String, required: true,
     enum: ['endpoint', 'schema', 'project'],
-  })
+   })
   targetType!: 'endpoint' | 'schema' | 'project';
 
   @prop({ required: true, type: () => Types.ObjectId })
@@ -28,10 +27,9 @@ export class VersionHistoryClass {
   @prop({ required: true, type: () => Types.ObjectId, ref: 'UserClass' })
   author!: Types.ObjectId;
 
-  @prop({
-    required: true,
+  @prop({ type: String, required: true,
     enum: ['create', 'update', 'delete', 'restore'],
-  })
+   })
   action!: 'create' | 'update' | 'delete' | 'restore';
 
   @prop({ required: true, type: MongooseSchema.Types.Mixed })
@@ -43,6 +41,6 @@ export class VersionHistoryClass {
   @prop({ type: () => Types.ObjectId, ref: 'VersionHistoryClass' })
   previousVersion?: Types.ObjectId;
 
-  @prop({ trim: true, maxlength: 500 })
+  @prop({ type: String, trim: true, maxlength: 500  })
   message?: string;
 }

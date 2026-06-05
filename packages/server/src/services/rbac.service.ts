@@ -2,9 +2,9 @@
  * RBAC Authorization middleware and decorators
  */
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import { TeamModel } from '../models/index.js';
-import { ProjectModel } from '../models/index.js';
-import { ForbiddenError, NotFoundError } from '../utils/errors.js';
+import { TeamModel } from '../models';
+import { ProjectModel } from '../models';
+import { ForbiddenError, NotFoundError } from '../utils/errors';
 import {
   hasTeamPermission,
   hasProjectPermission,

@@ -40,6 +40,8 @@
     "electron-builder": "^25.1.0",
     "electron-vite": "^5.0.0",
     "less": "^4.2.0",
+    "sass-embedded": "^1.100.0",
+    "sharp": "^0.34.5",
     "typescript": "^5.7.0"
   }
 }

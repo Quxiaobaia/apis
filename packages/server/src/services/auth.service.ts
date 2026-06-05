@@ -4,8 +4,8 @@
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 import type { FastifyInstance } from 'fastify';
-import { UserModel, type UserClass } from '../models/index.js';
-import { BadRequestError, ConflictError, UnauthorizedError } from '../utils/errors.js';
+import { UserModel, type UserClass } from '../models';
+import { BadRequestError, ConflictError, UnauthorizedError } from '../utils/errors';
 
 const SALT_ROUNDS = 12;
 

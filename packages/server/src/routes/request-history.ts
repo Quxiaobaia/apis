@@ -3,7 +3,7 @@
  * 保存和查询接口调试历史
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { RequestHistoryService } from '../services/request-history.service.js';
+import { RequestHistoryService } from '../services/request-history.service';
 
 const historyService = new RequestHistoryService();
 

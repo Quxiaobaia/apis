@@ -1,8 +1,8 @@
 /**
  * Mock Request Log service - 记录 Mock 请求日志
  */
-import { MockRequestLogModel } from '../models/index.js';
-import type { MockRequestLogClass } from '../models/MockRequestLog.js';
+import { MockRequestLogModel } from '../models';
+import type { MockRequestLogClass } from '../models/MockRequestLog';
 
 interface LogMockRequestParams {
   projectId: string;

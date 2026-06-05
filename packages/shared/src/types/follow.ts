@@ -1,25 +1,30 @@
 /**
- * Follow types - shared between server and client
+ * YApi Follow 类型
+ * 100% 对齐 YApi server/models/follow.js
+ *
+ * 说明：
+ * - projectid / projectname: YApi 原始字段名（不是 project_id / project_name）
+ * - icon: 项目图标（Emoji 或图标代码）
+ * - color: 项目颜色标识
  */
-export interface IFollow {
-  _id: string;
-  uid: string;
-  projectId: string;
-  projectName: string;
-  icon?: string;
-  color?: string;
-  addTime: number;
-  upTime: number;
+export interface YApiFollow {
+  _id: number;
+  uid: number;
+  projectid: number;
+  projectname: string;
+  icon: string;
+  color: string;
 }
 
-export interface CreateFollowDto {
-  uid: string;
-  projectId: string;
-  projectName: string;
+/** 关注项目请求 */
+export interface YApiFollowAddRequest {
+  projectid: number;
+  projectname: string;
   icon?: string;
   color?: string;
 }
 
-export interface FollowListQuery {
-  uid: string;
+/** 取消关注请求 */
+export interface YApiFollowDelRequest {
+  projectid: number;
 }

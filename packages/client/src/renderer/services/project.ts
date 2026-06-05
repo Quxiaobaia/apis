@@ -1,57 +1,62 @@
 /**
  * Project API service
+ * Routes: /api/project/*
  */
 import request from './request';
-import type { IProject, ICreateProject, IUpdateProject, IProjectEnv } from '@apis/shared';
+import type {
+  YApiProject,
+  YApiProjectAddRequest,
+  YApiProjectUpdateRequest,
+  YApiProjectAddMemberRequest,
+  YApiProjectDelMemberRequest,
+  YApiProjectChangeRoleRequest,
+  YApiProjectChangeEmailNoticeRequest,
+  YApiProjectEnvRequest,
+} from '@apis/shared';
 
 export const projectApi = {
-  list: () =>
-    request.get<IProject[]>('/api/projects'),
+  getList: (groupId: number, page = 1, limit = 10) =>
+    request.get<{ list: YApiProject[]; total: number }>('/api/project/list', {
+      params: { group_id: groupId, page, limit },
+    }),
 
-  listByTeam: (teamId: string) =>
-    request.get<IProject[]>(`/api/projects/team/${teamId}`),
+  get: (id: number) => request.get<YApiProject>('/api/project/get', { params: { id } }),
 
-  get: (projectId: string) =>
-    request.get<IProject>(`/api/projects/${projectId}`),
+  add: (data: YApiProjectAddRequest) => request.post('/api/project/add', data),
 
-  create: (data: ICreateProject) =>
-    request.post<IProject>('/api/projects', data),
+  update: (data: YApiProjectUpdateRequest) => request.post('/api/project/up', data),
 
-  update: (projectId: string, data: IUpdateProject) =>
-    request.patch<IProject>(`/api/projects/${projectId}`, data),
+  delete: (id: number) => request.post('/api/project/del', { id }),
 
-  delete: (projectId: string) =>
-    request.delete(`/api/projects/${projectId}`),
+  upset: (data: { id: number; icon?: string; color?: string }) =>
+    request.post('/api/project/upset', data),
 
-  addMember: (projectId: string, userId: string, role: string) =>
-    request.post(`/api/projects/${projectId}/members`, { userId, role }),
+  getMemberList: (id: number) =>
+    request.get<
+      Array<{ _id: number; uid: number; username: string; email: string; role: string }>
+    >('/api/project/get_member_list', { params: { id } }),
 
-  removeMember: (projectId: string, userId: string) =>
-    request.delete(`/api/projects/${projectId}/members/${userId}`),
+  addMember: (data: YApiProjectAddMemberRequest) => request.post('/api/project/add_member', data),
 
-  // ---- YApi-style APIs ----
+  delMember: (data: YApiProjectDelMemberRequest) => request.post('/api/project/del_member', data),
 
-  /** Get project environment variables */
-  getEnv: (projectId: string) =>
-    request.get<IProjectEnv[]>(`/api/projects/${projectId}/env`),
+  changeMemberRole: (data: YApiProjectChangeRoleRequest) =>
+    request.post('/api/project/change_member_role', data),
 
-  /** Update project environment variables */
-  updateEnv: (projectId: string, env: IProjectEnv[]) =>
-    request.post<{ success: boolean }>(`/api/projects/${projectId}/env`, env),
+  changeMemberEmailNotice: (data: YApiProjectChangeEmailNoticeRequest) =>
+    request.post('/api/project/change_member_email_notice', data),
 
-  /** Get project tags */
-  getTag: (projectId: string) =>
-    request.get(`/api/projects/${projectId}/tag`),
+  getEnv: (projectId: number) =>
+    request.get<Array<{ name: string; domain: string; header: unknown[]; global: unknown[] }>>(
+      '/api/project/get_env',
+      { params: { project_id: projectId } },
+    ),
 
-  /** Update project tags */
-  updateTag: (projectId: string, tag: { name: string; desc: string }[]) =>
-    request.post<{ success: boolean }>(`/api/projects/${projectId}/tag`, tag),
+  updateEnv: (data: YApiProjectEnvRequest) => request.post('/api/project/up_env', data),
 
-  /** Get OpenAPI token */
-  getToken: (projectId: string) =>
-    request.get<{ token: string }>(`/api/projects/${projectId}/token`),
+  getToken: (projectId: number) =>
+    request.get('/api/project/token', { params: { project_id: projectId } }),
 
-  /** Refresh OpenAPI token */
-  refreshToken: (projectId: string) =>
-    request.post<{ token: string }>(`/api/projects/${projectId}/token/refresh`),
+  updateToken: (projectId: number) =>
+    request.get('/api/project/update_token', { params: { project_id: projectId } }),
 };

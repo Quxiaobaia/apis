@@ -1,23 +1,39 @@
 /**
- * API Group service
+ * Group API service
+ * Routes: /api/group/*
  */
 import request from './request';
-import type { IApiGroup, ICreateGroup, IUpdateGroup } from '@apis/shared';
+import type {
+  YApiGroup,
+  YApiGroupAddRequest,
+  YApiGroupUpdateRequest,
+  YApiGroupAddMemberRequest,
+  YApiGroupDelMemberRequest,
+  YApiGroupChangeRoleRequest,
+} from '@apis/shared';
 
 export const groupApi = {
-  /** List all groups in a project */
-  listByProject: (projectId: string) =>
-    request.get<IApiGroup[]>(`/api/groups/project/${projectId}`),
+  getList: () => request.get<YApiGroup[]>('/api/group/list'),
 
-  /** Create a new group */
-  create: (data: ICreateGroup) =>
-    request.post<IApiGroup>('/api/groups', data),
+  getMyGroup: () => request.get<YApiGroup>('/api/group/get_mygroup'),
 
-  /** Update a group */
-  update: (groupId: string, data: IUpdateGroup) =>
-    request.patch<IApiGroup>(`/api/groups/${groupId}`, data),
+  get: (id: number) => request.get<YApiGroup>('/api/group/get', { params: { id } }),
 
-  /** Delete a group */
-  delete: (groupId: string) =>
-    request.delete(`/api/groups/${groupId}`),
+  add: (data: YApiGroupAddRequest) => request.post('/api/group/add', data),
+
+  update: (data: YApiGroupUpdateRequest) => request.post('/api/group/up', data),
+
+  delete: (id: number) => request.post('/api/group/del', { id }),
+
+  getMemberList: (id: number) =>
+    request.get<
+      Array<{ _id: number; uid: number; username: string; email: string; role: string }>
+    >('/api/group/get_member_list', { params: { id } }),
+
+  addMember: (data: YApiGroupAddMemberRequest) => request.post('/api/group/add_member', data),
+
+  delMember: (data: YApiGroupDelMemberRequest) => request.post('/api/group/del_member', data),
+
+  changeMemberRole: (data: YApiGroupChangeRoleRequest) =>
+    request.post('/api/group/change_member_role', data),
 };

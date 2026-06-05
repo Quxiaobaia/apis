@@ -9,21 +9,22 @@ export class TeamMember {
   user!: Types.ObjectId;
 
   @prop({
+    type: String,
     required: true,
     enum: ['owner', 'admin', 'member', 'guest'],
     default: 'member',
   })
   role!: 'owner' | 'admin' | 'member' | 'guest';
 
-  @prop({ default: () => new Date() })
+  @prop({ type: Date, default: () => new Date() })
   joinedAt!: Date;
 }
 
 export class CustomField {
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   name!: string;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false })
   enable!: boolean;
 }
 
@@ -43,17 +44,17 @@ export class CustomField {
   if (doc.members && doc.memberCount !== doc.members.length) {
     doc.memberCount = doc.members.length;
     // Use updateOne to avoid triggering save hook again
-    (doc.constructor as any).updateOne({ _id: doc._id }, { memberCount: doc.members.length });
+    (doc.constructor as any).updateOne({ _id: (doc as any)._id }, { memberCount: doc.members.length });
   }
 })
 export class TeamClass {
-  @prop({ required: true, trim: true, minlength: 1, maxlength: 100 })
+  @prop({ required: true, type: String, trim: true, minlength: 1, maxlength: 100 })
   name!: string;
 
-  @prop({ trim: true, maxlength: 500 })
+  @prop({ type: String, trim: true, maxlength: 500 })
   description?: string;
 
-  @prop()
+  @prop({ type: String })
   icon?: string;
 
   @prop({ required: true, type: () => Types.ObjectId, ref: 'UserClass' })
@@ -62,10 +63,10 @@ export class TeamClass {
   @prop({ type: () => [TeamMember], default: [] })
   members!: Types.Array<TeamMember>;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0 })
   memberCount!: number;
 
-  @prop({ default: true })
+  @prop({ type: Boolean, default: true })
   isActive!: boolean;
 
   // ---- YApi complementary fields ----

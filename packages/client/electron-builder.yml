@@ -1,5 +1,5 @@
-appId: com.apis.platform
-productName: APIs
+appId: com.yapi.platform
+productName: YApi
 directories:
   buildResources: resources
   output: out
@@ -10,7 +10,7 @@ files:
   - '!{.eslintignore,.eslintrc.cjs,.prettierignore,.prettierrc.yaml,dev-app-update.yml,CHANGELOG.md,README.md}'
   - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
 win:
-  executableName: APIs
+  executableName: YApi
   target:
     - nsis
 nsis:
@@ -31,8 +31,9 @@ linux:
     - AppImage
     - snap
     - deb
-  maintainer: apis.dev
+  maintainer: yapi.dev
   category: Development
 appImage:
   artifactName: ${name}-${version}.${ext}
 npmRebuild: false
+icon: resources/icon.png

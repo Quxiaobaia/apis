@@ -22,18 +22,18 @@ export class FollowClass {
   @prop({ required: true, type: () => Types.ObjectId, ref: 'ProjectClass' })
   projectId!: Types.ObjectId;
 
-  @prop({ required: true, trim: true, maxlength: 200 })
+  @prop({ type: String, required: true, trim: true, maxlength: 200  })
   projectName!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   icon!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   color!: string;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   addTime!: number;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   upTime!: number;
 }

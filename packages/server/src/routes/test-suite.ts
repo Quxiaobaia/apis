@@ -3,8 +3,10 @@
  * Collections store test config + reference cases in test_cases collection
  */
 import type { FastifyInstance } from 'fastify';
-import { TestSuiteModel, TestCaseModel } from '../models/index.js';
-import { requireProjectRole } from '../services/rbac.service.js';
+import { TestSuiteModel, TestCaseModel } from '../models';
+import { requireProjectRole } from '../services/rbac.service';
+
+type JsonObj = Record<string, unknown>;
 
 export default async function testSuiteRoutes(fastify: FastifyInstance) {
 
@@ -136,7 +138,7 @@ export default async function testSuiteRoutes(fastify: FastifyInstance) {
         }
       }
 
-      const results: Array<Record<string, unknown>> = [];
+      const results: JsonObj[] = [];
       let passed = 0; let failed = 0;
       const startTime = Date.now();
 
@@ -188,7 +190,7 @@ async function runTestCase(
   tc: any,
   col: any,
   envVars: Record<string, string>,
-): Promise<Record<string, unknown>> {
+): Promise<JsonObj> {
   // Get interface data
   const { ApiEndpointModel } = await import('../models/index.js');
   const iface = await ApiEndpointModel.findById(tc.interfaceId).lean();

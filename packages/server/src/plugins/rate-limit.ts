@@ -4,7 +4,7 @@
 import fp from 'fastify-plugin';
 import rateLimit from '@fastify/rate-limit';
 import type { FastifyInstance } from 'fastify';
-import { getConfig } from '../config/index.js';
+import { getConfig } from '../config';
 
 async function rateLimitPlugin(fastify: FastifyInstance) {
   const config = getConfig();

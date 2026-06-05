@@ -5,8 +5,8 @@ import fp from 'fastify-plugin';
 import jwt from '@fastify/jwt';
 import cookie from '@fastify/cookie';
 import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
-import { getConfig } from '../config/index.js';
-import { UnauthorizedError } from '../utils/errors.js';
+import { getConfig } from '../config';
+import { UnauthorizedError } from '../utils/errors';
 
 async function jwtPlugin(fastify: FastifyInstance) {
   const config = getConfig();

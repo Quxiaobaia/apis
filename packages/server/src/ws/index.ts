@@ -1,2 +1,2 @@
-export { setupCollabNamespace } from './collab.js';
-export { setupNotifyNamespace, sendUserNotification } from './notify.js';
+export { setupCollabNamespace } from './collab';
+export { setupNotifyNamespace, sendUserNotification } from './notify';

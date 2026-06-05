@@ -1,1 +1,1 @@
-export { getConfig, type EnvConfig } from './env.js';
+export { getConfig, type EnvConfig } from './env';

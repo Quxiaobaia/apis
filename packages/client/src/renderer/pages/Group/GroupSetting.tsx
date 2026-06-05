@@ -1,140 +1,95 @@
 /**
- * GroupSetting - Team settings (YApi style)
+ * GroupSetting - Group settings (name, description, delete)
  */
 import React, { useEffect, useState } from 'react';
-import { Form, Input, Button, Switch, message, Tag, Space } from 'antd';
-import { useTeamStore } from '../../stores/team';
-import { teamApi } from '../../services/team';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Form, Input, Button, message, Popconfirm, Card } from 'antd';
+import { useGroupStore } from '../../stores/group';
+import { usePermission } from '../../hooks/usePermission';
+import { useAuthStore } from '../../stores/auth';
 
 const { TextArea } = Input;
 
 const GroupSetting: React.FC = () => {
-  const { currentTeam, setCurrentTeam } = useTeamStore();
+  const { groupId } = useParams<{ groupId: string }>();
+  const navigate = useNavigate();
+  const { currGroup, fetchGroupMsg, changeGroupMsg, deleteGroup } = useGroupStore();
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
+  const user = useAuthStore((s) => s.user);
+  const { isOwner } = usePermission(user?.role || '', '');
 
   useEffect(() => {
-    if (currentTeam) {
+    if (groupId) {
+      fetchGroupMsg(Number(groupId));
+    }
+  }, [groupId, fetchGroupMsg]);
+
+  useEffect(() => {
+    if (currGroup) {
       form.setFieldsValue({
-        group_name: currentTeam.group_name || currentTeam.name || '',
-        group_desc: currentTeam.group_desc || currentTeam.description || '',
-        type: currentTeam.type || 'public',
+        group_name: currGroup.group_name,
+        group_desc: currGroup.group_desc,
       });
     }
-  }, [currentTeam, form]);
+  }, [currGroup, form]);
 
-  const handleSave = async (values: any) => {
+  const handleSubmit = async (values: { group_name: string; group_desc: string }) => {
+    if (!groupId) return;
+    setLoading(true);
     try {
-      setLoading(true);
-      const teamId = currentTeam?._id || currentTeam?.id;
-      await teamApi.update({
-        id: teamId,
-        group_name: values.group_name,
-        group_desc: values.group_desc,
-        type: values.type ? 'public' : 'private',
-      });
+      await changeGroupMsg({ id: Number(groupId), ...values });
       message.success('保存成功');
-      // Reload current team
-      const res = await teamApi.get(teamId);
-      setCurrentTeam(res.data);
-    } catch (err: any) {
-      message.error(err.response?.data?.message || '保存失败');
+    } catch {
+      // handled
     } finally {
       setLoading(false);
     }
   };
 
-  if (!currentTeam) {
-    return <div style={{ padding: 24, color: '#999' }}>请先选择一个团队</div>;
-  }
+  const handleDelete = async () => {
+    if (!groupId) return;
+    try {
+      await deleteGroup(Number(groupId));
+      message.success('分组已删除');
+      navigate('/group');
+    } catch {
+      // handled
+    }
+  };
 
   return (
-    <div className="group-setting-container">
-      <h3 style={{ marginBottom: 24 }}>分组设置</h3>
-      <Form
-        form={form}
-        layout="vertical"
-        onFinish={handleSave}
-        style={{ maxWidth: 600 }}
-      >
+    <div style={{ padding: 24, maxWidth: 600 }}>
+      <Form form={form} layout="vertical" onFinish={handleSubmit}>
         <Form.Item
           name="group_name"
           label="分组名称"
           rules={[{ required: true, message: '请输入分组名称' }]}
         >
-          <Input placeholder="分组名称" />
+          <Input />
         </Form.Item>
-
-        <Form.Item
-          name="group_desc"
-          label="分组描述"
-        >
-          <TextArea
-            placeholder="分组描述"
-            rows={4}
-          />
+        <Form.Item name="group_desc" label="分组描述">
+          <TextArea rows={3} />
         </Form.Item>
-
-        <Form.Item
-          name="type"
-          label="分组类型"
-          valuePropName="checked"
-        >
-          <Switch
-            checkedChildren="公开"
-            unCheckedChildren="私有"
-          />
-        </Form.Item>
-
         <Form.Item>
-          <Space>
-            <Button
-              type="primary"
-              htmlType="submit"
-              loading={loading}
-              style={{
-                background: 'linear-gradient(135deg, #6d69fe 0%, #48a0fa 100%)',
-                border: 'none',
-              }}
-            >
-              保存
-            </Button>
-          </Space>
+          <Button type="primary" htmlType="submit" loading={loading}>
+            保存
+          </Button>
         </Form.Item>
       </Form>
 
-      <div style={{ marginTop: 48, borderTop: '1px solid #f0f0f0', paddingTop: 24 }}>
-        <h4 style={{ color: '#f5222d' }}>危险操作</h4>
-        <p style={{ color: '#999', fontSize: 13 }}>删除分组后数据将无法恢复</p>
-        <Button
-          danger
-          onClick={() => {
-            Modal.confirm({
-              title: '确认删除',
-              content: `确定要删除团队「${currentTeam.group_name || currentTeam.name}」吗？此操作不可恢复！`,
-              okText: '确认删除',
-              cancelText: '取消',
-              onOk: async () => {
-                try {
-                  const teamId = currentTeam?._id || currentTeam?.id;
-                  await teamApi.delete(teamId);
-                  message.success('删除成功');
-                  // Redirect to first available team
-                  const res = await teamApi.getMyTeams();
-                  const teams = res.data || [];
-                  if (teams.length > 0) {
-                    window.location.href = `/group/${teams[0]._id || teams[0].id}`;
-                  }
-                } catch (err: any) {
-                  message.error(err.response?.data?.message || '删除失败');
-                }
-              },
-            });
-          }}
-        >
-          删除此分组
-        </Button>
-      </div>
+      {isOwner && (
+        <Card title="危险区域" style={{ marginTop: 24, borderColor: '#ff4d4f' }}>
+          <Popconfirm
+            title="确定要删除此分组吗？此操作不可恢复！"
+            onConfirm={handleDelete}
+            okText="确定删除"
+            cancelText="取消"
+          >
+            <Button danger>删除分组</Button>
+          </Popconfirm>
+        </Card>
+      )}
     </div>
   );
 };

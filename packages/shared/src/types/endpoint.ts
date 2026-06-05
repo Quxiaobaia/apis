@@ -1,175 +1,133 @@
 /**
- * API Endpoint related types shared between client and server
+ * YApi Interface (接口) 类型
+ * 100% 对齐 YApi server/models/interface.js
+ *
+ * 说明：
+ * - title: YApi 用 title，不是 name
+ * - catid: 所属分类 ID
+ * - project_id: 所属项目 ID（Number）
+ * - query_path: 查询路径解析结果
+ * - req_body_type: 'form' | 'json' | 'text' | 'file' | 'raw'
+ * - res_body_type: 'json' | 'text' | 'xml' | 'raw' | 'json-schema'
+ * - api_opened: 是否开放 API
  */
-
-import type { HttpMethod } from '../constants/http-methods';
-
-export type EndpointStatus = 'development' | 'testing' | 'production' | 'deprecated';
-
-export type ParamType =
-  | 'string'
-  | 'number'
-  | 'integer'
-  | 'boolean'
-  | 'array'
-  | 'object'
-  | 'file';
-
-export type BodyContentType =
-  | 'json'
-  | 'form-data'
-  | 'x-www-form-urlencoded'
-  | 'xml'
-  | 'raw'
-  | 'binary';
-
-export type ReqBodyType = 'form' | 'json' | 'text' | 'file' | 'raw';
-
-export type ResBodyType = 'json' | 'text' | 'xml' | 'raw' | 'json-schema';
-
-export interface IParamSchema {
-  name: string;
-  type: ParamType;
-  required: boolean;
-  defaultValue?: unknown;
-  description?: string;
-  example?: unknown;
-  enum?: unknown[];
-  children?: IParamSchema[];
-}
-
-export interface IBodySchema {
-  contentType: BodyContentType;
-  schema: IParamSchema[];
-  rawExample?: string;
-}
-
-export interface IResponseSchema {
-  statusCode: number;
-  description?: string;
-  headers?: IParamSchema[];
-  body: {
-    contentType: string;
-    schema: IParamSchema[];
-    rawExample?: string;
-  };
-}
-
-export interface ITag {
-  key: string;
-  value: string;
-}
-
-// ---- YApi-style field types ----
-
-export interface IKeyValueItem {
-  name: string;
-  value: string;
-  example?: string;
-  desc?: string;
-  required?: string; // '1' | '0'
-}
-
-export interface IHeaderItem {
-  name: string;
-  value: string;
-  example?: string;
-  desc?: string;
-  required?: string; // '1' | '0'
-}
-
-export interface IFormItem {
-  name: string;
-  type?: string; // 'text' | 'file'
-  example?: string;
-  value?: string;
-  desc?: string;
-  required?: string; // '1' | '0'
-}
-
-export interface IPathParamItem {
-  name: string;
-  desc?: string;
-  example?: string;
-}
-
-// ---- Main Endpoint interface ----
-
-export interface IApiEndpoint {
-  _id: string;
-  name: string;
-  project: string;
-  group: string;
-  method: HttpMethod;
+export interface YApiInterface {
+  _id: number;
+  title: string;
+  uid: number;
   path: string;
-  sort: number;
-  status: EndpointStatus;
-  description?: string;
-  tags: ITag[];
-  request: {
-    pathParams: IParamSchema[];
-    queryParams: IParamSchema[];
-    headers: IParamSchema[];
-    body: IBodySchema | null;
-  };
-  responses: IResponseSchema[];
-  schemas: string[];
-  mockRule?: string;
-  version: number;
-  lastEditedBy?: string;
-  createdAt: string;
-  updatedAt: string;
+  method: string;
+  project_id: number;
+  catid: number;
+  edit_uid: number;
+  status: 'undone' | 'done';
+  desc: string;
+  markdown: string;
+  add_time: number;
+  up_time: number;
+  type: 'static' | 'var';
+  query_path: YApiQueryPath | null;
+  req_query: YApiReqQueryItem[];
+  req_headers: YApiReqHeaderItem[];
+  req_params: YApiReqParamItem[];
+  req_body_type: string;
+  req_body_is_json_schema: boolean;
+  req_body_form: YApiReqBodyFormItem[];
+  req_body_other: string;
+  res_body_type: string;
+  res_body_is_json_schema: boolean;
+  res_body: string;
+  custom_field_value: string;
+  field2: string;
+  field3: string;
+  api_opened: boolean;
+  index: number;
+  tag: string[];
+}
 
-  // YApi-style direct fields
+// ---- 子类型 ----
+export interface YApiQueryPath {
+  path: string;
+  params: YApiQueryPathParam[];
+}
+
+export interface YApiQueryPathParam {
+  name: string;
+  value: string;
+}
+
+export interface YApiReqQueryItem {
+  name: string;
+  value: string;
+  example: string;
+  desc: string;
+  required: '1' | '0';
+}
+
+export interface YApiReqHeaderItem {
+  name: string;
+  value: string;
+  example: string;
+  desc: string;
+  required: '1' | '0';
+}
+
+export interface YApiReqParamItem {
+  name: string;
+  desc: string;
+  example: string;
+}
+
+export interface YApiReqBodyFormItem {
+  name: string;
+  type: 'text' | 'file';
+  example: string;
+  value: string;
+  desc: string;
+  required: '1' | '0';
+}
+
+// ---- 请求类型 ----
+export interface YApiInterfaceAddRequest {
+  title: string;
+  path: string;
+  method: string;
+  project_id: number;
+  catid: number;
+  desc?: string;
+  status?: 'undone' | 'done';
+  req_params?: YApiReqParamItem[];
+  req_query?: YApiReqQueryItem[];
+  req_headers?: YApiReqHeaderItem[];
+  req_body_type?: string;
+  req_body_form?: YApiReqBodyFormItem[];
+  req_body_other?: string;
+  req_body_is_json_schema?: boolean;
+  res_body_type?: string;
+  res_body?: string;
+  res_body_is_json_schema?: boolean;
   markdown?: string;
-  devStatus?: 'undone' | 'done';
-  reqQuery?: IKeyValueItem[];
-  reqHeaders?: IHeaderItem[];
-  reqParams?: IPathParamItem[];
-  reqBodyType?: ReqBodyType;
-  reqBodyForm?: IFormItem[];
-  reqBodyOther?: string;
-  reqBodyIsJsonSchema?: boolean;
-  resBodyType?: ResBodyType;
-  resBody?: string;
-  resBodyIsJsonSchema?: boolean;
-  queryPath?: { path?: string; params?: IKeyValueItem[] };
-  apiOpened?: boolean;
-  customFieldValue?: string;
 }
 
-export interface ICreateEndpoint {
-  name: string;
-  group: string;
-  method: HttpMethod;
-  path: string;
-  description?: string;
-  status?: EndpointStatus;
-  tags?: ITag[];
-}
-
-export interface IUpdateEndpoint {
-  name?: string;
-  group?: string;
-  method?: HttpMethod;
+export interface YApiInterfaceUpdateRequest {
+  id: number;
+  title?: string;
   path?: string;
-  status?: EndpointStatus;
-  description?: string;
-  tags?: ITag[];
-  request?: Partial<IApiEndpoint['request']>;
-  responses?: IResponseSchema[];
-  // YApi-style fields
+  method?: string;
+  catid?: number;
+  desc?: string;
+  status?: 'undone' | 'done';
+  req_params?: YApiReqParamItem[];
+  req_query?: YApiReqQueryItem[];
+  req_headers?: YApiReqHeaderItem[];
+  req_body_type?: string;
+  req_body_form?: YApiReqBodyFormItem[];
+  req_body_other?: string;
+  req_body_is_json_schema?: boolean;
+  res_body_type?: string;
+  res_body?: string;
+  res_body_is_json_schema?: boolean;
   markdown?: string;
-  devStatus?: 'undone' | 'done';
-  reqQuery?: IKeyValueItem[];
-  reqHeaders?: IHeaderItem[];
-  reqParams?: IPathParamItem[];
-  reqBodyType?: ReqBodyType;
-  reqBodyForm?: IFormItem[];
-  reqBodyOther?: string;
-  reqBodyIsJsonSchema?: boolean;
-  resBodyType?: ResBodyType;
-  resBody?: string;
-  resBodyIsJsonSchema?: boolean;
-  apiOpened?: boolean;
+  api_opened?: boolean;
+  tag?: string[];
 }

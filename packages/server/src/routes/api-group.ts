@@ -2,9 +2,9 @@
  * API Group routes - Tree structure management
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { ApiGroupModel } from '../models/index.js';
-import { requireProjectRole } from '../services/rbac.service.js';
-import { NotFoundError, BadRequestError } from '../utils/errors.js';
+import { ApiGroupModel } from '../models';
+import { requireProjectRole } from '../services/rbac.service';
+import { NotFoundError, BadRequestError } from '../utils/errors';
 
 const apiGroupRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   /**

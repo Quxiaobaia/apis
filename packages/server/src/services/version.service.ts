@@ -2,7 +2,7 @@
  * Version service - Business logic for version history management
  */
 import { Types } from 'mongoose';
-import { VersionHistoryModel } from '../models/index.js';
+import { VersionHistoryModel } from '../models';
 import type { VersionTargetType, VersionAction } from '@apis/shared';
 
 export class VersionService {

@@ -15,7 +15,7 @@ import { Types } from 'mongoose';
   },
 })
 export class ApiGroupClass {
-  @prop({ required: true, trim: true, minlength: 1, maxlength: 100 })
+  @prop({ type: String, required: true, trim: true, minlength: 1, maxlength: 100  })
   name!: string;
 
   @prop({ required: true, type: () => Types.ObjectId, ref: 'ProjectClass' })
@@ -27,12 +27,12 @@ export class ApiGroupClass {
   @prop({ type: () => [Types.ObjectId], ref: 'ApiGroupClass', default: [] })
   children!: Types.Array<Types.ObjectId>;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   sort!: number;
 
-  @prop({ trim: true, maxlength: 500 })
+  @prop({ type: String, trim: true, maxlength: 500  })
   description?: string;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false  })
   isExpanded!: boolean;
 }

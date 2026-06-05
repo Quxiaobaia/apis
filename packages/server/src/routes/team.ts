@@ -2,8 +2,8 @@
  * Team routes
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { TeamService } from '../services/team.service.js';
-import { requireTeamRole } from '../services/rbac.service.js';
+import { TeamService } from '../services/team.service';
+import { requireTeamRole } from '../services/rbac.service';
 
 const teamRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const teamService = new TeamService();

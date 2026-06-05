@@ -2,8 +2,8 @@
  * Version history routes
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { VersionService } from '../services/version.service.js';
-import { requireProjectRole } from '../services/rbac.service.js';
+import { VersionService } from '../services/version.service';
+import { requireProjectRole } from '../services/rbac.service';
 
 const versionRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const versionService = new VersionService();

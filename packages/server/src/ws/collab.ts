@@ -7,9 +7,11 @@ import type { ClientToServerEvents, ServerToClientEvents } from '@apis/shared';
 
 type TypedSocket = Socket<ClientToServerEvents, ServerToClientEvents>;
 type TypedServer = Server<ClientToServerEvents, ServerToClientEvents>;
+type UserInfo = { username: string; socketId: string };
+type UserMap = Map<string, UserInfo>;  // avoids esbuild >> parsing issue
 
 // Track online users per project
-const projectUsers = new Map<string, Map<string, { username: string; socketId: string }>>();
+const projectUsers = new Map<string, UserMap>();
 
 export function setupCollabNamespace(io: TypedServer) {
   const collabNsp = io.of('/collab');

@@ -2,8 +2,8 @@
  * Schema routes - Data model CRUD
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { SchemaService } from '../services/schema.service.js';
-import { requireProjectRole } from '../services/rbac.service.js';
+import { SchemaService } from '../services/schema.service';
+import { requireProjectRole } from '../services/rbac.service';
 
 const schemaRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const schemaService = new SchemaService();

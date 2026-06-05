@@ -2,9 +2,9 @@
  * Mock routes - Mock rule CRUD and mock endpoint
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { MockService } from '../services/mock.service.js';
-import { MockRequestLogService } from '../services/mock-request-log.service.js';
-import { requireProjectRole } from '../services/rbac.service.js';
+import { MockService } from '../services/mock.service';
+import { MockRequestLogService } from '../services/mock-request-log.service';
+import { requireProjectRole } from '../services/rbac.service';
 
 const mockRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const mockService = new MockService();

@@ -5,40 +5,40 @@ import { prop, modelOptions, index } from '@typegoose/typegoose';
 import { Types, Schema } from 'mongoose';
 
 export class TestCaseQueryItem {
-  @prop({ required: true, default: '' })
+  @prop({ type: String, required: true, default: ''  })
   name!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   value!: string;
 
-  @prop({ default: true })
+  @prop({ type: Boolean, default: true  })
   enable!: boolean;
 }
 
 export class TestCaseHeaderItem {
-  @prop({ required: true, default: '' })
+  @prop({ type: String, required: true, default: ''  })
   name!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   value!: string;
 }
 
 export class TestCaseFormItem {
-  @prop({ required: true, default: '' })
+  @prop({ type: String, required: true, default: ''  })
   name!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   value!: string;
 
-  @prop({ default: true })
+  @prop({ type: Boolean, default: true  })
   enable!: boolean;
 }
 
 export class TestCasePathParamItem {
-  @prop({ required: true, default: '' })
+  @prop({ type: String, required: true, default: ''  })
   name!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   value!: string;
 }
 
@@ -55,13 +55,13 @@ export class TestCasePathParamItem {
   },
 })
 export class TestCaseClass {
-  @prop({ required: true, trim: true, maxlength: 200 })
+  @prop({ type: String, required: true, trim: true, maxlength: 200  })
   casename!: string;
 
   @prop({ required: true, type: () => Types.ObjectId, ref: 'UserClass' })
   uid!: Types.ObjectId;
 
-  @prop({ default: 'default', trim: true })
+  @prop({ type: String, default: 'default', trim: true  })
   colId!: string;
 
   @prop({ required: true, type: () => Types.ObjectId, ref: 'ProjectClass' })
@@ -70,10 +70,10 @@ export class TestCaseClass {
   @prop({ required: true, type: () => Types.ObjectId, ref: 'ApiEndpointClass' })
   interfaceId!: Types.ObjectId;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   index!: number;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   caseEnv!: string;
 
   // Request params
@@ -89,30 +89,29 @@ export class TestCaseClass {
   @prop({ type: () => [TestCaseFormItem], default: [] })
   reqBodyForm!: TestCaseFormItem[];
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   reqBodyOther!: string;
 
   // Test result
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   testResBody!: string;
 
   @prop({ type: Schema.Types.Mixed, default: {} })
   testResHeader!: Record<string, unknown>;
 
-  @prop({
-    enum: ['ok', 'invalid', 'error', ''],
+  @prop({ type: String, enum: ['ok', 'invalid', 'error', ''],
     default: '',
-  })
+   })
   testStatus!: string;
 
   // Test script
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false  })
   enableScript!: boolean;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   testScript!: string;
 
   // Mock verify
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false  })
   mockVerify!: boolean;
 }

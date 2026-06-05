@@ -3,9 +3,9 @@
  */
 import type { FastifyInstance } from 'fastify';
 import { Types } from 'mongoose';
-import { TeamModel, UserModel } from '../models/index.js';
-import { TeamMember, type TeamClass } from '../models/Team.js';
-import { NotFoundError, ForbiddenError, ConflictError, BadRequestError } from '../utils/errors.js';
+import { TeamModel, UserModel } from '../models';
+import { TeamMember, type TeamClass } from '../models/Team';
+import { NotFoundError, ForbiddenError, ConflictError, BadRequestError } from '../utils/errors';
 import type { TeamRole } from '@apis/shared';
 
 export class TeamService {

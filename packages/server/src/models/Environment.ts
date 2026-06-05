@@ -5,16 +5,16 @@ import { prop, modelOptions, index } from '@typegoose/typegoose';
 import { Types } from 'mongoose';
 
 export class EnvironmentVariable {
-  @prop({ required: true, trim: true })
+  @prop({ type: String, required: true, trim: true  })
   key!: string;
 
-  @prop({ required: true, default: '' })
+  @prop({ type: String, required: true, default: ''  })
   value!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   description!: string;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false  })
   isSecret!: boolean;
 }
 
@@ -29,7 +29,7 @@ export class EnvironmentVariable {
   },
 })
 export class EnvironmentClass {
-  @prop({ required: true, trim: true, maxlength: 100 })
+  @prop({ type: String, required: true, trim: true, maxlength: 100  })
   name!: string;
 
   @prop({ required: true, type: () => Types.ObjectId, ref: 'ProjectClass' })
@@ -38,9 +38,9 @@ export class EnvironmentClass {
   @prop({ type: () => [EnvironmentVariable], default: [] })
   variables!: Types.Array<EnvironmentVariable>;
 
-  @prop({ trim: true })
+  @prop({ type: String, trim: true  })
   baseUrl?: string;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   sort!: number;
 }

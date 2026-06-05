@@ -5,16 +5,15 @@ import { prop, modelOptions, index } from '@typegoose/typegoose';
 import { Types, Schema as MongooseSchema } from 'mongoose';
 
 export class MatchRuleItem {
-  @prop({ required: true, trim: true })
+  @prop({ type: String, required: true, trim: true  })
   field!: string;
 
-  @prop({
-    required: true,
+  @prop({ type: String, required: true,
     enum: ['equals', 'contains', 'regex', 'exists'],
-  })
+   })
   operator!: 'equals' | 'contains' | 'regex' | 'exists';
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   value!: string;
 }
 
@@ -30,10 +29,10 @@ export class MatchRuleSet {
 }
 
 export class MockResponse {
-  @prop({ default: 200 })
+  @prop({ type: Number, default: 200  })
   statusCode!: number;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   delay!: number;
 
   @prop({ type: MongooseSchema.Types.Mixed, default: {} })
@@ -42,10 +41,10 @@ export class MockResponse {
   @prop({ type: MongooseSchema.Types.Mixed })
   body?: unknown;
 
-  @prop()
+  @prop({ type: String })
   script?: string;
 
-  @prop()
+  @prop({ type: String })
   proxyUrl?: string;
 }
 
@@ -67,13 +66,12 @@ export class MockRuleClass {
   @prop({ required: true, type: () => Types.ObjectId, ref: 'ProjectClass' })
   project!: Types.ObjectId;
 
-  @prop({ required: true, trim: true, maxlength: 200 })
+  @prop({ type: String, required: true, trim: true, maxlength: 200  })
   name!: string;
 
-  @prop({
-    required: true,
+  @prop({ type: String, required: true,
     enum: ['script', 'template', 'fixed', 'proxy'],
-  })
+   })
   type!: 'script' | 'template' | 'fixed' | 'proxy';
 
   @prop({ _id: false, type: () => MatchRuleSet })
@@ -82,9 +80,9 @@ export class MockRuleClass {
   @prop({ _id: false, type: () => MockResponse })
   response!: MockResponse;
 
-  @prop({ default: true })
+  @prop({ type: Boolean, default: true  })
   enabled!: boolean;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   priority!: number;
 }

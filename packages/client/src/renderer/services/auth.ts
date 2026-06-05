@@ -1,43 +1,104 @@
-/**
- * Auth API service
- * Response format aligned with YApi
+﻿/**
+ * Auth & User API service
  */
 import request from './request';
-import type { IAuthResponse, ILoginRequest, ICreateUser, IUser } from '@apis/shared';
 
 export const authApi = {
-  login: (data: ILoginRequest) =>
+  // ====== Auth (existing routes) ======
+  login: (data: { email: string; password: string }) =>
     request.post<{
-      uid: string;
+      uid: number;
       email: string;
       username: string;
       role: string;
       type: string;
       study: boolean;
-      accessToken: string;
-    }>('/api/auth/login', data),
+    }>('/api/user/login', data),
 
-  register: (data: ICreateUser) =>
+  loginLdap: (data: { email: string; password: string }) =>
     request.post<{
-      uid: string;
+      uid: number;
       email: string;
       username: string;
       role: string;
       type: string;
       study: boolean;
-      accessToken: string;
-    }>('/api/auth/register', data),
+    }>('/api/user/login_by_ldap', data),
 
-  logout: () =>
-    request.post('/api/auth/logout'),
+  register: (data: { email: string; username: string; password: string }) =>
+    request.post<{
+      uid: number;
+      email: string;
+      username: string;
+      role: string;
+      type: string;
+      study: boolean;
+    }>('/api/user/reg', data),
 
-  refresh: () =>
-    request.post<{ accessToken: string }>('/api/auth/refresh'),
+  logout: () => request.get('/api/user/logout'),
 
-  getMe: () =>
-    request.get<IUser>('/api/auth/me'),
+  checkLoginStatus: () =>
+    request.get<{
+      uid: number;
+      email: string;
+      username: string;
+      role: string;
+      type: string;
+      study: boolean;
+    }>('/api/user/status'),
 
-  /** Check if registration is allowed (YApi: yapi.WEBCONFIG.closeRegister) */
-  checkCanRegister: () =>
-    request.get<{ canRegister: boolean }>('/api/auth/can-register'),
+  // ====== User CRUD ======
+  search: (q: string) =>
+    request.get<
+      Array<{
+        _id: number;
+        email: string;
+        username: string;
+        role: string;
+        add_time: number;
+        up_time: number;
+        type: string;
+      }>
+    >('/api/user/search', { params: { q } }),
+
+  getUserInfo: (uid: number) =>
+    request.get<{
+      _id: number;
+      email: string;
+      username: string;
+      role: string;
+      add_time: number;
+      up_time: number;
+      type: string;
+      study: boolean;
+    }>('/api/user/find', { params: { id: uid } }),
+
+  updateUser: (uid: number, data: Partial<{ username: string; role: string; type: string }>) =>
+    request.post('/api/user/update', { id: uid, ...data }),
+
+  deleteUser: (uid: number) => request.post('/api/user/del', { id: uid }),
+
+  changePassword: (data: { uid: number; old_password: string; password: string }) =>
+    request.post('/api/user/change_password', data),
+
+  getUserList: (page?: number, limit?: number) =>
+    request.get<{
+      count: number;
+      total: number;
+      list: Array<{
+        _id: number;
+        email: string;
+        username: string;
+        role: string;
+        add_time: number;
+        type: string;
+      }>;
+    }>('/api/user/list', { params: { page, limit } }),
+
+  updateStudy: () => request.get('/api/user/up_study'),
+
+  getAvatarUrl: (uid: number) => `/api/user/avatar?uid=${uid}`,
+
+  uploadAvatar: (basecode: string) =>
+    request.post('/api/user/upload_avatar', { basecode }),
 };

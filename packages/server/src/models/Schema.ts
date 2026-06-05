@@ -15,7 +15,7 @@ import { Types, Schema as MongooseSchema } from 'mongoose';
   },
 })
 export class SchemaClass {
-  @prop({ required: true, trim: true, maxlength: 200 })
+  @prop({ type: String, required: true, trim: true, maxlength: 200  })
   name!: string;
 
   @prop({ required: true, type: () => Types.ObjectId, ref: 'ProjectClass' })
@@ -27,7 +27,7 @@ export class SchemaClass {
   @prop({ required: true, type: MongooseSchema.Types.Mixed })
   definition!: Record<string, unknown>;
 
-  @prop({ default: 1 })
+  @prop({ type: Number, default: 1  })
   version!: number;
 
   @prop({ type: () => [Types.ObjectId], ref: 'ApiEndpointClass', default: [] })

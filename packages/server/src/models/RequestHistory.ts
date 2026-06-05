@@ -6,13 +6,13 @@ import { prop, modelOptions, index } from '@typegoose/typegoose';
 import { Types } from 'mongoose';
 
 export class FormDataField {
-  @prop({ required: true })
+  @prop({ required: true, type: String })
   key!: string;
 
-  @prop({ required: true })
+  @prop({ required: true, type: String })
   value!: string;
 
-  @prop({ enum: ['text', 'file'], default: 'text' })
+  @prop({ type: String, enum: ['text', 'file'], default: 'text' })
   type!: 'text' | 'file';
 }
 
@@ -34,17 +34,17 @@ export class RequestHistoryClass {
   @prop({ ref: 'ApiEndpointClass', type: () => Types.ObjectId })
   endpointId?: Types.ObjectId;
 
-  @prop({ trim: true })
+  @prop({ type: String, trim: true })
   collectionId?: string;
 
   // ── 请求信息 ──
-  @prop({ required: true, enum: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'] })
+  @prop({ required: true, type: String, enum: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'HEAD', 'OPTIONS'] })
   method!: string;
 
-  @prop({ required: true, trim: true })
+  @prop({ required: true, type: String, trim: true })
   url!: string;
 
-  @prop()
+  @prop({ type: String })
   path?: string;
 
   @prop({ type: () => Map, of: String, default: {} })
@@ -53,60 +53,60 @@ export class RequestHistoryClass {
   @prop({ type: () => Map, of: String, default: {} })
   queryParams!: Map<string, string>;
 
-  @prop()
+  @prop({ type: String })
   body?: string;
 
-  @prop({ enum: ['json', 'form-data', 'x-www-form-urlencoded', 'xml', 'raw', 'binary', null], default: null })
+  @prop({ type: String, enum: ['json', 'form-data', 'x-www-form-urlencoded', 'xml', 'raw', 'binary', null], default: null })
   bodyType?: string | null;
 
   @prop({ type: () => [FormDataField], default: [] })
   formData!: FormDataField[];
 
   // ── 响应信息 ──
-  @prop()
+  @prop({ type: Number })
   statusCode?: number;
 
   @prop({ type: () => Map, of: String, default: {} })
   responseHeaders!: Map<string, string>;
 
-  @prop()
+  @prop({ type: String })
   responseBody?: string;
 
-  @prop()
+  @prop({ type: Number })
   responseSize?: number;
 
   // ── 执行时间 ──
-  @prop({ required: true })
+  @prop({ required: true, type: Date })
   startedAt!: Date;
 
-  @prop()
+  @prop({ type: Date })
   endedAt?: Date;
 
-  @prop()
+  @prop({ type: Number })
   duration?: number;
 
   // ── 错误 ──
-  @prop()
+  @prop({ type: String })
   error?: string;
 
-  @prop()
+  @prop({ type: String })
   errorCode?: string;
 
   // ── 环境 ──
   @prop({ ref: 'EnvironmentClass', type: () => Types.ObjectId })
   environmentId?: Types.ObjectId;
 
-  @prop()
+  @prop({ type: String })
   environmentName?: string;
 
   // ── 代理 ──
-  @prop()
+  @prop({ type: String })
   proxyUrl?: string;
 
   // ── 用户标记 ──
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false })
   isPinned!: boolean;
 
-  @prop({ maxlength: 500 })
+  @prop({ type: String, maxlength: 500 })
   note?: string;
 }

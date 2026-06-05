@@ -2,8 +2,8 @@
  * Request History service - Business logic for request history management
  */
 import { Types } from 'mongoose';
-import { RequestHistoryModel } from '../models/index.js';
-import { NotFoundError } from '../utils/errors.js';
+import { RequestHistoryModel } from '../models';
+import { NotFoundError } from '../utils/errors';
 
 export interface ICreateRequestHistoryData {
   projectId?: string;

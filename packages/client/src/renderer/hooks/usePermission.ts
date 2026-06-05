@@ -1,28 +1,38 @@
 /**
- * Permission hook - Check if current user has specific permissions
+ * Permission check hook - role-based access control
  */
-import { useCallback } from 'react';
-import { hasProjectPermission, type ProjectRole } from '@apis/shared';
+import { useMemo } from 'react';
+import { ROLES } from '../types/constants';
 
-export function usePermission(currentRole?: ProjectRole) {
-  const checkPermission = useCallback(
-    (permission: string): boolean => {
-      if (!currentRole) return false;
-      return hasProjectPermission(currentRole, permission);
-    },
-    [currentRole],
-  );
+interface PermissionCheck {
+  canEdit: boolean;   // Can modify data
+  canManage: boolean; // Can manage members/settings
+  canDelete: boolean; // Can delete resources
+  isOwner: boolean;   // Is group/project owner
+  isAdmin: boolean;   // Is system admin
+}
 
-  const canEdit = checkPermission('endpoint:update');
-  const canCreate = checkPermission('endpoint:create');
-  const canDelete = checkPermission('endpoint:delete');
-  const canManageMembers = checkPermission('project:member:manage');
+/**
+ * Check user permissions based on their role and the resource owner's role.
+ *
+ * YApi role hierarchy (lower = higher privilege):
+ * - admin (0) = system admin
+ * - owner (10) = resource owner
+ * - dev (20) = developer
+ * - guest (30) = read-only
+ * - member (40) = basic member
+ */
+export function usePermission(userRole: string, ownerRole?: string): PermissionCheck {
+  return useMemo(() => {
+    const role = ROLES[userRole] ?? 999;
+    const owner = ownerRole ? ROLES[ownerRole] ?? 999 : 999;
 
-  return {
-    checkPermission,
-    canEdit,
-    canCreate,
-    canDelete,
-    canManageMembers,
-  };
+    return {
+      canEdit: role <= 20,   // admin, owner, dev
+      canManage: role <= 10, // admin, owner
+      canDelete: role <= 10, // admin, owner
+      isOwner: role <= 10,   // admin, owner
+      isAdmin: role === 0,   // admin only
+    };
+  }, [userRole, ownerRole]);
 }

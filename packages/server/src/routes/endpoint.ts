@@ -2,10 +2,10 @@
  * Endpoint routes - API endpoint CRUD + YApi-style cat_menu
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { EndpointService } from '../services/endpoint.service.js';
-import { requireProjectRole } from '../services/rbac.service.js';
-import { ApiGroupModel } from '../models/index.js';
-import { ApiEndpointModel } from '../models/index.js';
+import { EndpointService } from '../services/endpoint.service';
+import { requireProjectRole } from '../services/rbac.service';
+import { ApiGroupModel } from '../models';
+import { ApiEndpointModel } from '../models';
 
 const endpointRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const endpointService = new EndpointService();

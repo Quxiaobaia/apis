@@ -63,6 +63,6 @@ export class ConflictError extends AppError {
 export class ValidationError extends AppError {
   constructor(message: string, details?: unknown) {
     super(message, 422, 'VALIDATION_ERROR', true, details);
-    Object.setPrototypeOf(this, ValidationErrorError.prototype);
+    Object.setPrototypeOf(this, ValidationError.prototype);
   }
 }

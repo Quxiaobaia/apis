@@ -19,18 +19,18 @@ export class GlobalVariableClass {
   @prop({ required: true, type: () => Types.ObjectId, ref: 'UserClass' })
   user!: Types.ObjectId;
 
-  @prop({ required: true, trim: true })
+  @prop({ type: String, required: true, trim: true  })
   key!: string;
 
-  @prop({ required: true, default: '' })
+  @prop({ type: String, required: true, default: ''  })
   value!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   description!: string;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false  })
   isSecret!: boolean;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   sort!: number;
 }

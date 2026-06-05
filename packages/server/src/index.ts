@@ -3,8 +3,8 @@
  */
 import 'reflect-metadata';
 import 'dotenv/config';
-import { buildApp } from './app.js';
-import { getConfig } from './config/index.js';
+import { buildApp } from './app';
+import { getConfig } from './config';
 
 async function start() {
   try {

@@ -3,10 +3,11 @@
   "compilerOptions": {
     "outDir": "./dist",
     "rootDir": "./src",
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext"
+    "module": "ESNext",
+    "moduleResolution": "bundler"
   },
   "include": ["src/**/*"],
+  "exclude": ["src/_deleted_old_*/**", "src/models/_deleted_old_*/**"],
   "references": [
     { "path": "../shared" }
   ]

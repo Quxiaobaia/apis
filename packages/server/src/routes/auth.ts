@@ -3,9 +3,9 @@
  * Aligned with YApi response format
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { AuthService } from '../services/auth.service.js';
-import { registerSchema, loginSchema } from '../dto/auth.dto.js';
-import { BadRequestError } from '../utils/errors.js';
+import { AuthService } from '../services/auth.service';
+import { registerSchema, loginSchema } from '../dto/auth.dto';
+import { BadRequestError } from '../utils/errors';
 
 const authRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const authService = new AuthService(fastify);

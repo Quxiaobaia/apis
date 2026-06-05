@@ -3,22 +3,32 @@
  */
 import { getModelForClass } from '@typegoose/typegoose';
 
-import { UserClass } from './User.js';
-import { TeamClass } from './Team.js';
-import { ProjectClass } from './Project.js';
-import { ApiGroupClass } from './ApiGroup.js';
-import { ApiEndpointClass } from './ApiEndpoint.js';
-import { SchemaClass } from './Schema.js';
-import { EnvironmentClass } from './Environment.js';
-import { MockRuleClass } from './MockRule.js';
-import { VersionHistoryClass } from './VersionHistory.js';
-import { RequestHistoryClass } from './RequestHistory.js';
-import { GlobalVariableClass } from './GlobalVariable.js';
-import { MockRequestLogClass } from './MockRequestLog.js';
+import { UserClass } from './User';
+import { TeamClass } from './Team';
+import { ProjectClass } from './Project';
+import { ApiGroupClass } from './ApiGroup';
+import { ApiEndpointClass } from './ApiEndpoint';
+import { SchemaClass } from './Schema';
+import { EnvironmentClass } from './Environment';
+import { MockRuleClass } from './MockRule';
+import { VersionHistoryClass } from './VersionHistory';
+import { RequestHistoryClass } from './RequestHistory';
+import { GlobalVariableClass } from './GlobalVariable';
+import { MockRequestLogClass } from './MockRequestLog';
 import { TestSuiteClass } from './TestSuite';
-import { TestCaseClass } from './TestCase.js';
-import { LogClass } from './Log.js';
-import { FollowClass } from './Follow.js';
+import { TestCaseClass } from './TestCase';
+import { LogClass } from './Log';
+import { FollowClass } from './Follow';
+import { DataModelClass } from './DataModel';
+
+// New YApi-aligned models
+import { AvatarClass } from './Avatar';
+import { GroupClass } from './Group';
+import { InterfaceCaseClass } from './InterfaceCase';
+import { InterfaceCatClass } from './InterfaceCat';
+import { InterfaceColClass } from './InterfaceCol';
+import { StorageClass } from './Storage';
+import { TokenClass } from './Token';
 
 // Initialize models
 export const UserModel = getModelForClass(UserClass);
@@ -37,6 +47,16 @@ export const TestSuiteModel = getModelForClass(TestSuiteClass);
 export const TestCaseModel = getModelForClass(TestCaseClass);
 export const LogModel = getModelForClass(LogClass);
 export const FollowModel = getModelForClass(FollowClass);
+export const DataModelModel = getModelForClass(DataModelClass);
+
+// New YApi-aligned models
+export const AvatarModel = getModelForClass(AvatarClass);
+export const GroupModel = getModelForClass(GroupClass);
+export const InterfaceCaseModel = getModelForClass(InterfaceCaseClass);
+export const InterfaceCatModel = getModelForClass(InterfaceCatClass);
+export const InterfaceColModel = getModelForClass(InterfaceColClass);
+export const StorageModel = getModelForClass(StorageClass);
+export const TokenModel = getModelForClass(TokenClass);
 
 // Re-export classes for type usage
 export {
@@ -56,4 +76,13 @@ export {
   TestCaseClass,
   LogClass,
   FollowClass,
+  DataModelClass,
+  // New YApi-aligned
+  AvatarClass,
+  GroupClass,
+  InterfaceCaseClass,
+  InterfaceCatClass,
+  InterfaceColClass,
+  StorageClass,
+  TokenClass,
 };

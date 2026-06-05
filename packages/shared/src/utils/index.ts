@@ -1,3 +1,2 @@
-export * from './validation';
-export * from './transform';
-export * from './variable-resolver';
+export * from './validation.js';
+export * from './transform.js';

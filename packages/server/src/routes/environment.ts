@@ -2,9 +2,9 @@
  * Environment routes
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { EnvironmentModel } from '../models/index.js';
-import { requireProjectRole } from '../services/rbac.service.js';
-import { NotFoundError } from '../utils/errors.js';
+import { EnvironmentModel } from '../models';
+import { requireProjectRole } from '../services/rbac.service';
+import { NotFoundError } from '../utils/errors';
 
 const environmentRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   /**

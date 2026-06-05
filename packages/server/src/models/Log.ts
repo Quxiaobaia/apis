@@ -20,21 +20,20 @@ export class LogClass {
   @prop({ required: true, type: () => Types.ObjectId, ref: 'UserClass' })
   uid!: Types.ObjectId;
 
-  @prop({
-    required: true,
+  @prop({ type: String, required: true,
     enum: ['user', 'group', 'project', 'interface', 'schema', 'test'],
-  })
+   })
   type!: string;
 
-  @prop({ required: true, trim: true })
+  @prop({ type: String, required: true, trim: true  })
   content!: string;
 
   @prop({ type: Schema.Types.Mixed, default: {} })
   data!: Record<string, unknown>;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   addTime!: number;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   upTime!: number;
 }

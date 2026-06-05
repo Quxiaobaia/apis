@@ -2,9 +2,9 @@
  * Test Case routes - YApi-style test cases
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { TestCaseModel } from '../models/index.js';
-import { ApiEndpointModel } from '../models/index.js';
-import { requireProjectRole } from '../services/rbac.service.js';
+import { TestCaseModel } from '../models';
+import { ApiEndpointModel } from '../models';
+import { requireProjectRole } from '../services/rbac.service';
 
 const testCaseRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
 

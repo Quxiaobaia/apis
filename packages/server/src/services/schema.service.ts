@@ -2,8 +2,8 @@
  * Schema service - Business logic for data model management
  */
 import { Types } from 'mongoose';
-import { SchemaModel, ApiEndpointModel } from '../models/index.js';
-import { NotFoundError } from '../utils/errors.js';
+import { SchemaModel, ApiEndpointModel } from '../models';
+import { NotFoundError } from '../utils/errors';
 
 export class SchemaService {
   async create(data: {

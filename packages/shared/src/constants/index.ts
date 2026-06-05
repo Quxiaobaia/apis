@@ -1,3 +1,3 @@
-export * from './http-methods';
-export * from './permissions';
-export * from './mock-types';
+export * from './http-methods.js';
+export * from './permissions.js';
+export * from './mock-types.js';

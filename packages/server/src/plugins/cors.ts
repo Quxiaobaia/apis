@@ -4,7 +4,7 @@
 import fp from 'fastify-plugin';
 import cors from '@fastify/cors';
 import type { FastifyInstance } from 'fastify';
-import { getConfig } from '../config/index.js';
+import { getConfig } from '../config';
 
 async function corsPlugin(fastify: FastifyInstance) {
   const config = getConfig();

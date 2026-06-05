@@ -2,8 +2,8 @@
  * Log routes - Activity/operation logs
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { LogModel } from '../models/index.js';
-import { requireProjectRole } from '../services/rbac.service.js';
+import { LogModel } from '../models';
+import { requireProjectRole } from '../services/rbac.service';
 
 const logRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
 

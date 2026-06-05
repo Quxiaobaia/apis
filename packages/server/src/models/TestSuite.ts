@@ -5,21 +5,21 @@ import { prop, modelOptions, index } from '@typegoose/typegoose';
 import { Types, Schema } from 'mongoose';
 
 export class CheckResponseField {
-  @prop({ required: true, default: 'code' })
+  @prop({ type: String, required: true, default: 'code'  })
   name!: string;
 
-  @prop({ required: true, default: '0' })
+  @prop({ type: String, required: true, default: '0'  })
   value!: string;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false  })
   enable!: boolean;
 }
 
 export class CheckScript {
-  @prop({ default: '' })
+  @prop({ type: String, default: ''  })
   content!: string;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false  })
   enable!: boolean;
 }
 
@@ -34,10 +34,10 @@ export class CheckScript {
   },
 })
 export class TestSuiteClass {
-  @prop({ required: true, trim: true, maxlength: 200 })
+  @prop({ type: String, required: true, trim: true, maxlength: 200  })
   name!: string;
 
-  @prop({ trim: true, maxlength: 1000 })
+  @prop({ type: String, trim: true, maxlength: 1000  })
   desc!: string;
 
   @prop({ required: true, type: () => Types.ObjectId, ref: 'UserClass' })
@@ -46,18 +46,18 @@ export class TestSuiteClass {
   @prop({ required: true, type: () => Types.ObjectId, ref: 'ProjectClass' })
   projectId!: Types.ObjectId;
 
-  @prop({ default: 0 })
+  @prop({ type: Number, default: 0  })
   index!: number;
 
   // Test report (stored as JSON string, YApi style)
-  @prop({ default: '{}' })
+  @prop({ type: String, default: '{}' })
   testReport!: string;
 
   // Test assertions config (YApi style)
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false  })
   checkHttpCodeIs200!: boolean;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false  })
   checkResponseSchema!: boolean;
 
   @prop({ _id: false, type: () => CheckResponseField })

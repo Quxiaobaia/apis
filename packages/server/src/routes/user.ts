@@ -2,8 +2,8 @@
  * User routes
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { UserModel } from '../models/index.js';
-import { NotFoundError } from '../utils/errors.js';
+import { UserModel } from '../models';
+import { NotFoundError } from '../utils/errors';
 
 const userRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   /**

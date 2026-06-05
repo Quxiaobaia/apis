@@ -2,8 +2,8 @@
  * Endpoint service - Business logic for API endpoint management
  */
 import { Types } from 'mongoose';
-import { ApiEndpointModel } from '../models/index.js';
-import { NotFoundError, ConflictError } from '../utils/errors.js';
+import { ApiEndpointModel } from '../models';
+import { NotFoundError, ConflictError } from '../utils/errors';
 
 export class EndpointService {
   async create(data: {

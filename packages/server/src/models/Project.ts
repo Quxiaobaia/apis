@@ -7,26 +7,26 @@ import { Types, Schema } from 'mongoose';
 // ---- YApi-style embedded schemas ----
 
 export class ProjectEnvHeader {
-  @prop({ required: true, default: '' })
+  @prop({ required: true, type: String, default: '' })
   name!: string;
 
-  @prop({ required: true, default: '' })
+  @prop({ required: true, type: String, default: '' })
   value!: string;
 }
 
 export class ProjectEnvGlobal {
-  @prop({ required: true, default: '' })
+  @prop({ required: true, type: String, default: '' })
   name!: string;
 
-  @prop({ required: true, default: '' })
+  @prop({ required: true, type: String, default: '' })
   value!: string;
 }
 
 export class ProjectEnv {
-  @prop({ required: true, default: '' })
+  @prop({ required: true, type: String, default: '' })
   name!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   domain!: string;
 
   @prop({ type: () => [ProjectEnvHeader], default: [] })
@@ -37,10 +37,10 @@ export class ProjectEnv {
 }
 
 export class ProjectTag {
-  @prop({ required: true, default: '' })
+  @prop({ required: true, type: String, default: '' })
   name!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   desc!: string;
 }
 
@@ -52,6 +52,7 @@ export class ProjectPermission {
 
   @prop({
     required: true,
+    type: String,
     enum: ['owner', 'admin', 'editor', 'viewer'],
     default: 'editor',
   })
@@ -61,6 +62,7 @@ export class ProjectPermission {
 export class ProjectAuth {
   @prop({
     required: true,
+    type: String,
     enum: ['none', 'bearer', 'basic', 'apikey', 'oauth2'],
     default: 'none',
   })
@@ -71,7 +73,7 @@ export class ProjectAuth {
 }
 
 export class ProjectSettings {
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   baseUrl!: string;
 
   @prop({ _id: false, type: () => ProjectAuth })
@@ -90,10 +92,10 @@ export class ProjectSettings {
   },
 })
 export class ProjectClass {
-  @prop({ required: true, trim: true, minlength: 1, maxlength: 100 })
+  @prop({ required: true, type: String, trim: true, minlength: 1, maxlength: 100 })
   name!: string;
 
-  @prop({ trim: true, maxlength: 1000 })
+  @prop({ type: String, trim: true, maxlength: 1000 })
   description?: string;
 
   @prop({ required: true, type: () => Types.ObjectId, ref: 'TeamClass' })
@@ -108,50 +110,72 @@ export class ProjectClass {
   @prop({ _id: false, type: () => ProjectSettings })
   settings!: ProjectSettings;
 
-  @prop({ default: 'v1' })
+  @prop({ type: String, default: 'v1' })
   currentVersion!: string;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false })
   isArchived!: boolean;
 
   // ---- YApi-style fields ----
 
-  @prop({ default: '' })
+  @prop({ type: Number })
+  uid!: number; // 创建者用户 ID
+
+  @prop({ type: Number })
+  group_id?: number; // 分组 ID（YApi）
+
+  @prop({ type: String, default: '' })
+  group_name?: string; // 分组名称（YApi）
+
+  @prop({ type: String, enum: ['private', 'public'], default: 'private' })
+  project_type?: string;
+
+  @prop({ type: Number })
+  add_time?: number;
+
+  @prop({ type: Number })
+  up_time?: number;
+
+  // YApi members 结构：[{ uid, role, username, email, email_notice }]
+  @prop({ type: Schema.Types.Mixed, default: [] })
+  yapi_members?: any[];
+
+  @prop({ type: String, default: '' })
   basepath!: string;
 
   @prop({ type: () => [ProjectEnv], default: [] })
   env!: ProjectEnv[];
 
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   preScript!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   afterScript!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   projectMockScript!: string;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false })
   isMockOpen!: boolean;
 
-  @prop({ default: true })
+  @prop({ type: Boolean, default: true })
   isJson5!: boolean;
 
   @prop({ type: () => [ProjectTag], default: [] })
   tag!: ProjectTag[];
 
-  @prop({ default: true })
+  @prop({ type: Boolean, default: true })
   switchNotice!: boolean;
 
-  @prop({ default: false })
+  @prop({ type: Boolean, default: false })
   strictMode!: boolean;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   icon!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   color!: string;
 
-  @prop({ default: '' })
+  @prop({ type: String, default: '' })
   openApiToken!: string;
 }

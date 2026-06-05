@@ -4,7 +4,7 @@
 import fp from 'fastify-plugin';
 import mongoose from 'mongoose';
 import type { FastifyInstance } from 'fastify';
-import { getConfig } from '../config/index.js';
+import { getConfig } from '../config';
 
 async function mongoosePlugin(fastify: FastifyInstance) {
   const config = getConfig();
@@ -47,5 +47,4 @@ async function mongoosePlugin(fastify: FastifyInstance) {
 
 export default fp(mongoosePlugin, {
   name: 'mongoose',
-  timeout: 15000,
 });

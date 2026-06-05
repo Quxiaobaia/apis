@@ -16,10 +16,6 @@ export const themeConfig: ThemeConfig = {
       "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'PingFang SC', 'Microsoft YaHei', sans-serif",
   },
   components: {
-    Layout: {
-      siderBg: '#fff',
-      headerBg: '#fff',
-    },
     Menu: {
       itemBorderRadius: 6,
     },

@@ -41,16 +41,6 @@ export default defineConfig({
         '@': resolve(__dirname, 'src/renderer'),
       },
     },
-    css: {
-      preprocessorOptions: {
-        less: {
-          javascriptEnabled: true,
-          modifyVars: {
-            // Ant Design theme customization
-          },
-        },
-      },
-    },
     server: {
       port: 5173,
       proxy: {

@@ -3,7 +3,7 @@
  * 全局变量 CRUD（跨项目使用）
  */
 import type { FastifyInstance } from 'fastify';
-import { GlobalVariableModel } from '../models/index.js';
+import { GlobalVariableModel } from '../models';
 
 export default async function globalVariableRoutes(fastify: FastifyInstance) {
   // All routes require authentication

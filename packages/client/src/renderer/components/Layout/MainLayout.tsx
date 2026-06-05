@@ -1,176 +1,68 @@
 /**
- * Main Layout component - Sidebar + Header + Content
+ * Main Layout - YApi-style dark sidebar + header breadcrumb + content area
  */
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { Outlet, useNavigate, useLocation } from 'react-router-dom';
-import { Layout, Menu, Typography, Avatar, Dropdown, Space, message, Button, Modal, Input } from 'antd';
+import { Layout, Menu, Typography, Avatar, Dropdown, Space, message } from 'antd';
 import {
   HomeOutlined,
-  TeamOutlined,
   SettingOutlined,
   UserOutlined,
   LogoutOutlined,
-  PlusOutlined,
-  StarOutlined,
-  ClockCircleOutlined,
   ApiOutlined,
+  SearchOutlined,
+  StarOutlined,
+  PlusOutlined,
+  QuestionCircleOutlined,
 } from '@ant-design/icons';
 import { useAuthStore } from '../../stores/auth';
-import { teamApi } from '../../services/team';
-import type { ITeam } from '../../services/team';
-import { followApi } from '../../services/follow';
-import type { IFollow } from '../../services/follow';
+import { useGroupStore } from '../../stores/group';
+import { authApi } from '../../services/auth';
+import Breadcrumb from '../Breadcrumb';
 
 const { Header, Sider, Content } = Layout;
-
-type MenuItem = {
-  key: string;
-  icon: React.ReactNode;
-  label: React.ReactNode;
-  children?: MenuItem[];
-  type?: 'group';
-};
 
 const MainLayout: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, logout } = useAuthStore();
-  const [teams, setTeams] = useState<ITeam[]>([]);
-  const [follows, setFollows] = useState<IFollow[]>([]);
-  const [teamCreateOpen, setTeamCreateOpen] = useState(false);
-  const [teamCreateName, setTeamCreateName] = useState('');
-  const [teamCreating, setTeamCreating] = useState(false);
+  const { user, logout, studyTip, finishStudy } = useAuthStore();
+  const groupList = useGroupStore((s) => s.groupList);
 
-  // Load teams for sidebar
-  useEffect(() => {
-    loadTeams();
-    loadFollows();
-  }, []);
-
-  const loadTeams = async () => {
+  const handleLogout = async () => {
     try {
-      const res = await teamApi.list();
-      setTeams(res.data as ITeam[]);
+      await authApi.logout();
     } catch {
-      // silent
+      /* ignore */
     }
-  };
-
-  const loadFollows = async () => {
-    try {
-      const res = await followApi.list();
-      setFollows(res.data as IFollow[]);
-    } catch {
-      // silent - follow API may not exist yet
-    }
-  };
-
-  const handleTeamCreate = async () => {
-    if (!teamCreateName.trim()) return;
-    setTeamCreating(true);
-    try {
-      await teamApi.create({ name: teamCreateName.trim() });
-      setTeamCreateOpen(false);
-      setTeamCreateName('');
-      message.success('团队创建成功');
-      await loadTeams();
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || '团队创建失败';
-      message.error(msg);
-    } finally {
-      setTeamCreating(false);
-    }
-  };
-
-  // Detect active team from URL
-  const urlParts = location.pathname.split('/').filter(Boolean);
-  const activeTeamId = urlParts[0] === 'group' ? urlParts[1] : undefined;
-
-  const selectedKey = (() => {
-    const parts = location.pathname.split('/').filter(Boolean);
-    // If on group detail page, highlight the team
-    if (parts[0] === 'group' && parts[1]) {
-      return '/group:' + parts[1];
-    }
-    // If on project page, don't highlight team menu
-    if (parts[0] === 'projects' && parts[1]) {
-      return '/group';
-    }
-    return '/group';
-  })();
-
-  const handleMenuClick = (info: { key: string }) => {
-    if (info.key.startsWith('/group:')) {
-      const teamId = info.key.replace('/group:', '');
-      navigate(`/group/${teamId}`);
-      return;
-    }
-    navigate(info.key);
-  };
-
-  // Build menu items dynamically
-  const teamChildren: MenuItem[] = teams.map((t) => ({
-    key: '/group:' + t._id,
-    icon: <TeamOutlined />,
-    label: t.name,
-  }));
-
-  const followChildren: MenuItem[] = follows.map((f) => ({
-    key: '/projects/' + f.projectId + '/apis',
-    icon: <StarOutlined />,
-    label: f.projectName,
-  }));
-
-  const menuItems: MenuItem[] = [
-    {
-      key: '/group',
-      icon: <HomeOutlined />,
-      label: '首页',
-    },
-    {
-      key: 'teams-group',
-      icon: <TeamOutlined />,
-      label: '我的团队',
-      children: teamChildren,
-      type: 'group' as const,
-    },
-    ...(follows.length > 0
-      ? [{
-          key: 'follows-group',
-          icon: <StarOutlined />,
-          label: '关注的项目',
-          children: followChildren,
-          type: 'group' as const,
-        } as MenuItem]
-      : []),
-  ];
-
-  // Separate the "+ 新建团队" menu item
-  const bottomItems: MenuItem[] = [
-    {
-      key: 'div1',
-      icon: null,
-      label: null,
-    },
-    {
-      key: '/settings',
-      icon: <SettingOutlined />,
-      label: '设置',
-    },
-  ];
-
-  const handleLogout = () => {
     logout();
     navigate('/login');
+    message.success('已退出登录');
   };
+
+  // Build sidebar group menu items
+  const groupMenuItems = groupList.map((group) => ({
+    key: `/group/${group._id}`,
+    icon: <HomeOutlined />,
+    label: group.group_name,
+  }));
 
   const userMenuItems = [
     {
-      key: 'settings',
-      icon: <SettingOutlined />,
-      label: '设置',
-      onClick: () => navigate('/settings'),
+      key: 'profile',
+      icon: <UserOutlined />,
+      label: '个人中心',
+      onClick: () => navigate(`/user/profile/${user?._id}`),
     },
+    ...(user?.role === 'admin'
+      ? [
+          {
+            key: 'userlist',
+            icon: <SettingOutlined />,
+            label: '用户管理',
+            onClick: () => navigate('/user/list'),
+          },
+        ]
+      : []),
     { type: 'divider' as const },
     {
       key: 'logout',
@@ -183,13 +75,15 @@ const MainLayout: React.FC = () => {
 
   return (
     <Layout style={{ height: '100vh' }}>
+      {/* Sidebar */}
       <Sider
-        width={220}
+        width={240}
         style={{
-          background: '#fff',
-          borderRight: '1px solid #f0f0f0',
+          background: '#373d41',
+          borderRight: 'none',
           display: 'flex',
           flexDirection: 'column',
+          overflow: 'hidden',
         }}
       >
         {/* Logo */}
@@ -199,109 +93,78 @@ const MainLayout: React.FC = () => {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            borderBottom: '1px solid #f0f0f0',
+            borderBottom: '1px solid rgba(255,255,255,0.08)',
             flexShrink: 0,
           }}
         >
-          <ApiOutlined style={{ fontSize: 20, color: '#1677ff', marginRight: 8 }} />
-          <Typography.Text strong style={{ fontSize: 16 }}>
-            APIs
+          <ApiOutlined style={{ fontSize: 22, color: '#2395f1', marginRight: 8 }} />
+          <Typography.Text strong style={{ fontSize: 16, color: '#e0e0e0' }}>
+            YApi
           </Typography.Text>
         </div>
 
-        {/* Main menu */}
-        <Menu
-          mode="inline"
-          selectedKeys={[selectedKey]}
-          items={menuItems as any}
-          onClick={handleMenuClick}
-          style={{ borderRight: 'none', flex: 1, overflow: 'auto' }}
-        />
-
-        {/* New team button */}
-        <div style={{ padding: '0 16px 8px', borderRight: 'none', flexShrink: 0 }}>
-          <Button
-            type="dashed"
-            icon={<PlusOutlined />}
-            block
-            onClick={() => setTeamCreateOpen(true)}
-            style={{ color: '#8c8c8c' }}
-          >
-            新建团队
-          </Button>
+        {/* Group list */}
+        <div style={{ flex: 1, overflow: 'auto' }}>
+          <Menu
+            mode="inline"
+            selectedKeys={[location.pathname]}
+            items={[
+              ...groupMenuItems,
+              ...(groupList.length > 0 ? [{ type: 'divider' as const, key: '_div1' }] : []),
+              { key: '/follow', icon: <StarOutlined />, label: '我的关注' },
+              { key: '/add-project', icon: <PlusOutlined />, label: '新建项目' },
+            ]}
+            onClick={({ key }) => navigate(key)}
+            style={{ borderRight: 'none', background: 'transparent' }}
+            theme="dark"
+          />
         </div>
 
-        {/* Bottom menu */}
-        <div style={{ borderTop: '1px solid #f0f0f0', flexShrink: 0 }}>
+        {/* Bottom actions */}
+        <div style={{ borderTop: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
           <Menu
             mode="inline"
             selectedKeys={[]}
             items={[
-              {
-                key: '/settings',
-                icon: <SettingOutlined />,
-                label: '设置',
-              },
+              { key: 'help', icon: <QuestionCircleOutlined />, label: '使用文档' },
             ]}
-            onClick={handleMenuClick}
             style={{ borderRight: 'none' }}
+            theme="dark"
           />
         </div>
       </Sider>
 
+      {/* Header + Content */}
       <Layout>
         <Header
           style={{
-            background: '#fff',
+            background: '#32363a',
             padding: '0 24px',
             display: 'flex',
             alignItems: 'center',
-            justifyContent: 'flex-end',
-            borderBottom: '1px solid #f0f0f0',
+            justifyContent: 'space-between',
+            borderBottom: 'none',
             height: 48,
           }}
         >
+          <Breadcrumb style={{ flex: 1 }} />
           <Dropdown menu={{ items: userMenuItems }} placement="bottomRight">
-            <Space style={{ cursor: 'pointer' }}>
-              <Avatar size="small" icon={<UserOutlined />} src={user?.avatar} />
-              <Typography.Text>{user?.username || 'User'}</Typography.Text>
+            <Space style={{ cursor: 'pointer', flexShrink: 0 }}>
+              <Avatar
+                size="small"
+                icon={<UserOutlined />}
+                style={{ backgroundColor: '#2395f1' }}
+              />
+              <Typography.Text style={{ color: '#e0e0e0' }}>
+                {user?.username || 'User'}
+              </Typography.Text>
             </Space>
           </Dropdown>
         </Header>
-        <Content
-          style={{
-            padding: 24,
-            overflow: 'auto',
-            background: '#f5f5f5',
-          }}
-        >
+        <Content style={{ padding: 0, overflow: 'auto', background: '#f5f5f5' }}>
           <Outlet />
         </Content>
       </Layout>
-
-      {/* Create team modal */}
-      <Modal
-        title="新建团队"
-        open={teamCreateOpen}
-        onOk={handleTeamCreate}
-        onCancel={() => {
-          setTeamCreateOpen(false);
-          setTeamCreateName('');
-        }}
-        confirmLoading={teamCreating}
-        okText="创建"
-        cancelText="取消"
-      >
-        <div style={{ marginBottom: 8 }}>
-          <Typography.Text strong>团队名称</Typography.Text>
-          <Input
-            placeholder="请输入团队名称"
-            value={teamCreateName}
-            onChange={(e) => setTeamCreateName(e.target.value)}
-            style={{ marginTop: 4 }}
-          />
-        </div>
-      </Modal>
     </Layout>
   );
 };

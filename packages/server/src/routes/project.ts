@@ -2,10 +2,12 @@
  * Project routes
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { ProjectService } from '../services/project.service.js';
-import { requireProjectRole, requireTeamRole } from '../services/rbac.service.js';
-import { ProjectModel } from '../models/index.js';
+import { ProjectService } from '../services/project.service';
+import { requireProjectRole, requireTeamRole } from '../services/rbac.service';
+import { ProjectModel } from '../models';
 import crypto from 'crypto';
+
+type JsonObj = Record<string, unknown>;
 
 const projectRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
   const projectService = new ProjectService();
@@ -124,7 +126,91 @@ const projectRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
     },
   );
 
-  // ---- YApi-style project endpoints ----
+  /**
+   * POST /api/projects/:projectId/members/:userId/role
+   * Change member role
+   */
+  fastify.post(
+    '/:projectId/members/:userId/role',
+    { preHandler: [fastify.authenticate, requireProjectRole('admin')] },
+    async (request) => {
+      const { projectId, userId } = request.params as { projectId: string; userId: string };
+      const { role } = request.body as { role: string };
+      return projectService.changeMemberRole(projectId, userId, role);
+    },
+  );
+
+  /**
+   * POST /api/projects/:projectId/members/:userId/email-notice
+   * Change member email notice setting
+   */
+  fastify.post(
+    '/:projectId/members/:userId/email-notice',
+    { preHandler: [fastify.authenticate, requireProjectRole('admin')] },
+    async (request) => {
+      const { projectId, userId } = request.params as { projectId: string; userId: string };
+      const { emailNotice } = request.body as { emailNotice: boolean };
+      return projectService.changeMemberEmailNotice(projectId, userId, emailNotice);
+    },
+  );
+
+  // ---- Data management endpoints ----
+
+  /**
+   * DELETE /api/projects/:projectId/endpoints/all
+   * Delete all endpoints in project
+   */
+  fastify.delete(
+    '/:projectId/endpoints/all',
+    { preHandler: [fastify.authenticate, requireProjectRole('admin')] },
+    async (request, reply) => {
+      const { projectId } = request.params as { projectId: string };
+      const count = await projectService.deleteAllEndpoints(projectId);
+      return reply.send({ success: true, deleted: count });
+    },
+  );
+
+  /**
+   * DELETE /api/projects/:projectId/data-models/all
+   * Delete all data models in project
+   */
+  fastify.delete(
+    '/:projectId/data-models/all',
+    { preHandler: [fastify.authenticate, requireProjectRole('admin')] },
+    async (request, reply) => {
+      const { projectId } = request.params as { projectId: string };
+      const count = await projectService.deleteAllDataModels(projectId);
+      return reply.send({ success: true, deleted: count });
+    },
+  );
+
+  /**
+   * DELETE /api/projects/:projectId/test-cols/all
+   * Delete all test collections in project
+   */
+  fastify.delete(
+    '/:projectId/test-cols/all',
+    { preHandler: [fastify.authenticate, requireProjectRole('admin')] },
+    async (request, reply) => {
+      const { projectId } = request.params as { projectId: string };
+      const count = await projectService.deleteAllTestCols(projectId);
+      return reply.send({ success: true, deleted: count });
+    },
+  );
+
+  /**
+   * DELETE /api/projects/:projectId/mock-logs/all
+   * Delete all mock logs in project
+   */
+  fastify.delete(
+    '/:projectId/mock-logs/all',
+    { preHandler: [fastify.authenticate, requireProjectRole('admin')] },
+    async (request, reply) => {
+      const { projectId } = request.params as { projectId: string };
+      const count = await projectService.deleteAllMockLogs(projectId);
+      return reply.send({ success: true, deleted: count });
+    },
+  );
 
   /**
    * GET /api/projects/:projectId/env
@@ -150,7 +236,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
     { preHandler: [fastify.authenticate, requireProjectRole('editor')] },
     async (request) => {
       const { projectId } = request.params as { projectId: string };
-      const body = request.body as Array<Record<string, unknown>>;
+      const body = request.body as JsonObj[];
       await ProjectModel.findByIdAndUpdate(projectId, { env: body });
       return { success: true };
     },
@@ -180,7 +266,7 @@ const projectRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
     { preHandler: [fastify.authenticate, requireProjectRole('editor')] },
     async (request) => {
       const { projectId } = request.params as { projectId: string };
-      const body = request.body as Array<Record<string, unknown>>;
+      const body = request.body as JsonObj[];
       await ProjectModel.findByIdAndUpdate(projectId, { tag: body });
       return { success: true };
     },

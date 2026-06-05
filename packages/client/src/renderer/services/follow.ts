@@ -1,26 +1,14 @@
 /**
- * Follow API service - User's followed projects
+ * Follow API service
+ * Routes: /api/follow/*
  */
 import request from './request';
-
-export interface IFollow {
-  _id: string;
-  uid: string;
-  projectId: string;
-  projectName: string;
-  icon?: string;
-  color?: string;
-  addTime: number;
-  upTime: number;
-}
+import type { YApiFollow, YApiFollowAddRequest, YApiFollowDelRequest } from '@apis/shared';
 
 export const followApi = {
-  list: () =>
-    request.get<IFollow[]>('/api/follows'),
+  getList: () => request.get<YApiFollow[]>('/api/follow/list'),
 
-  add: (data: { projectId: string; projectName: string; icon?: string; color?: string }) =>
-    request.post<IFollow>('/api/follows', data),
+  add: (data: YApiFollowAddRequest) => request.post('/api/follow/add', data),
 
-  remove: (followId: string) =>
-    request.delete(`/api/follows/${followId}`),
+  del: (data: YApiFollowDelRequest) => request.post('/api/follow/del', data),
 };

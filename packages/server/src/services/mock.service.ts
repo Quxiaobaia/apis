@@ -4,8 +4,8 @@
  */
 import { Types } from 'mongoose';
 import vm from 'vm';
-import { MockRuleModel } from '../models/index.js';
-import { NotFoundError } from '../utils/errors.js';
+import { MockRuleModel } from '../models';
+import { NotFoundError } from '../utils/errors';
 
 export class MockService {
   async create(data: {

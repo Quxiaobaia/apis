@@ -1,47 +1,50 @@
 /**
- * Login page - YApi style
+ * Login page - YApi style with LDAP support
  */
 import React, { useEffect, useState } from 'react';
-import { Form, Input, Button, Tabs, message } from 'antd';
+import { Form, Input, Button, Tabs, Switch, Space, message } from 'antd';
 import { MailOutlined, LockOutlined, UserOutlined } from '@ant-design/icons';
 import { useNavigate } from 'react-router-dom';
-import { authApi } from '../../services/auth';
 import { useAuthStore } from '../../stores/auth';
-
-const { TabPane } = Tabs;
 
 const LoginPage: React.FC = () => {
   const navigate = useNavigate();
-  const { setAuth, setCanRegister } = useAuthStore();
+  const {
+    login,
+    loginLdap,
+    register,
+    canRegister,
+    setCanRegister,
+    isLDAP,
+    loginWrapActiveKey,
+    setLoginWrapActiveKey,
+  } = useAuthStore();
   const [loginForm] = Form.useForm();
   const [registerForm] = Form.useForm();
-  const [canRegister, setCanRegisterLocal] = useState(true);
   const [loading, setLoading] = useState(false);
+  const [ldapEnabled, setLdapEnabled] = useState(false);
 
-  // Fetch canRegister status on mount
   useEffect(() => {
-    authApi
-      .checkCanRegister()
-      .then((res) => {
-        setCanRegisterLocal(res.data.canRegister);
-        setCanRegister(res.data.canRegister);
-      })
-      .catch(() => {
-        setCanRegisterLocal(true);
-        setCanRegister(true);
-      });
-  }, [setCanRegister]);
+    // Check auth status on mount
+    useAuthStore.getState().checkLoginStatus().then(() => {
+      if (useAuthStore.getState().isAuthenticated) {
+        navigate('/group', { replace: true });
+      }
+    });
+  }, [navigate]);
 
   const handleLogin = async (values: { email: string; password: string }) => {
     try {
       setLoading(true);
-      const res = await authApi.login(values);
-      const { uid, email, username, role, type, study, accessToken } = res.data;
-      setAuth({ uid, email, username, role, type, study, accessToken });
+      if (ldapEnabled) {
+        await loginLdap(values);
+      } else {
+        await login(values);
+      }
       message.success('登录成功');
       navigate('/group');
-    } catch (error: any) {
-      message.error(error.response?.data?.message || '登录失败');
+    } catch {
+      // Error handled by request interceptor
     } finally {
       setLoading(false);
     }
@@ -59,17 +62,15 @@ const LoginPage: React.FC = () => {
     }
     try {
       setLoading(true);
-      const res = await authApi.register({
+      await register({
         email: values.email,
         username: values.username,
         password: values.password,
       });
-      const { uid, email, username, role, type, study, accessToken } = res.data;
-      setAuth({ uid, email, username, role, type, study, accessToken });
       message.success('注册成功');
       navigate('/group');
-    } catch (error: any) {
-      message.error(error.response?.data?.message || '注册失败');
+    } catch {
+      // Error handled by request interceptor
     } finally {
       setLoading(false);
     }
@@ -87,7 +88,6 @@ const LoginPage: React.FC = () => {
         overflow: 'hidden',
       }}
     >
-      {/* Background decorative layers (YApi style) */}
       <div
         style={{
           position: 'absolute',
@@ -107,7 +107,15 @@ const LoginPage: React.FC = () => {
         }}
       />
 
-      <div style={{ position: 'relative', zIndex: 1, width: '100%', maxWidth: 420, padding: '0 16px' }}>
+      <div
+        style={{
+          position: 'relative',
+          zIndex: 1,
+          width: '100%',
+          maxWidth: 420,
+          padding: '0 16px',
+        }}
+      >
         <div
           style={{
             background: '#fff',
@@ -117,7 +125,7 @@ const LoginPage: React.FC = () => {
             position: 'relative',
           }}
         >
-          {/* Logo circle - floats above the card top edge */}
+          {/* Logo circle */}
           <div
             style={{
               position: 'absolute',
@@ -140,7 +148,6 @@ const LoginPage: React.FC = () => {
             </svg>
           </div>
 
-          {/* Title */}
           <div style={{ textAlign: 'center', paddingTop: 48, marginBottom: 4 }}>
             <span
               style={{
@@ -154,165 +161,204 @@ const LoginPage: React.FC = () => {
             </span>
           </div>
 
-          {/* Tabs: Login / Register */}
           <Tabs
             centered
-            defaultActiveKey="login"
-            className="login-form-tabs"
+            activeKey={loginWrapActiveKey}
+            onChange={setLoginWrapActiveKey}
             style={{ marginTop: 8 }}
             tabBarStyle={{ borderBottom: 'none', marginBottom: 0 }}
-          >
-            <TabPane tab="登录" key="login">
-              <Form
-                form={loginForm}
-                onFinish={handleLogin}
-                layout="vertical"
-                style={{ marginTop: 16 }}
-              >
-                <Form.Item
-                  name="email"
-                  rules={[
-                    { required: true, message: '请输入邮箱!' },
-                    { type: 'email', message: '请输入正确的邮箱!' },
-                  ]}
-                >
-                  <Input
-                    prefix={<MailOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />}
-                    placeholder="Email"
-                    size="large"
-                    style={{ height: 42 }}
-                  />
-                </Form.Item>
+            items={[
+              {
+                key: '1',
+                label: '登录',
+                children: (
+                  <Form
+                    form={loginForm}
+                    onFinish={handleLogin}
+                    layout="vertical"
+                    style={{ marginTop: 16 }}
+                  >
+                    {/* LDAP Toggle */}
+                    <div style={{ marginBottom: 16, textAlign: 'center' }}>
+                      <Space>
+                        <span style={{ fontSize: 13, color: '#999' }}>LDAP</span>
+                        <Switch
+                          size="small"
+                          checked={ldapEnabled}
+                          onChange={setLdapEnabled}
+                        />
+                      </Space>
+                    </div>
 
-                <Form.Item
-                  name="password"
-                  rules={[{ required: true, message: '请输入密码!' }]}
-                >
-                  <Input.Password
-                    prefix={<LockOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />}
-                    placeholder="Password"
-                    size="large"
-                    style={{ height: 42 }}
-                  />
-                </Form.Item>
+                    <Form.Item
+                      name="email"
+                      rules={
+                        ldapEnabled
+                          ? [{ required: true, message: '请输入LDAP账号!' }]
+                          : [
+                              { required: true, message: '请输入邮箱!' },
+                              { type: 'email', message: '请输入正确的邮箱!' },
+                            ]
+                      }
+                    >
+                      <Input
+                        prefix={
+                          <MailOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />
+                        }
+                        placeholder={ldapEnabled ? 'LDAP Account' : 'Email'}
+                        size="large"
+                        style={{ height: 42 }}
+                      />
+                    </Form.Item>
 
-                <Form.Item style={{ marginTop: 8 }}>
-                  <Button
-                    type="primary"
-                    htmlType="submit"
-                    block
-                    size="large"
-                    loading={loading}
+                    <Form.Item
+                      name="password"
+                      rules={[{ required: true, message: '请输入密码!' }]}
+                    >
+                      <Input.Password
+                        prefix={
+                          <LockOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />
+                        }
+                        placeholder="Password"
+                        size="large"
+                        style={{ height: 42 }}
+                      />
+                    </Form.Item>
+
+                    <Form.Item style={{ marginTop: 8 }}>
+                      <Button
+                        type="primary"
+                        htmlType="submit"
+                        block
+                        size="large"
+                        loading={loading}
+                        style={{
+                          height: 42,
+                          background:
+                            'linear-gradient(135deg, #6d69fe 0%, #48a0fa 100%)',
+                          border: 'none',
+                          marginTop: 8,
+                        }}
+                      >
+                        登录
+                      </Button>
+                    </Form.Item>
+                  </Form>
+                ),
+              },
+              {
+                key: '2',
+                label: '注册',
+                disabled: !canRegister,
+                children: canRegister ? (
+                  <Form
+                    form={registerForm}
+                    onFinish={handleRegister}
+                    layout="vertical"
+                    style={{ marginTop: 16 }}
+                  >
+                    <Form.Item
+                      name="username"
+                      rules={[{ required: true, message: '请输入用户名!' }]}
+                    >
+                      <Input
+                        prefix={
+                          <UserOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />
+                        }
+                        placeholder="Username"
+                        size="large"
+                        style={{ height: 42 }}
+                      />
+                    </Form.Item>
+                    <Form.Item
+                      name="email"
+                      rules={[
+                        { required: true, message: '请输入邮箱!' },
+                        { type: 'email', message: '请输入正确的邮箱!' },
+                      ]}
+                    >
+                      <Input
+                        prefix={
+                          <MailOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />
+                        }
+                        placeholder="Email"
+                        size="large"
+                        style={{ height: 42 }}
+                      />
+                    </Form.Item>
+                    <Form.Item
+                      name="password"
+                      rules={[
+                        { required: true, message: '请输入密码!' },
+                        { min: 8, message: '密码至少8位!' },
+                      ]}
+                    >
+                      <Input.Password
+                        prefix={
+                          <LockOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />
+                        }
+                        placeholder="Password"
+                        size="large"
+                        style={{ height: 42 }}
+                      />
+                    </Form.Item>
+                    <Form.Item
+                      name="confirm"
+                      rules={[
+                        { required: true, message: '请再次输入密码!' },
+                        ({ getFieldValue }) => ({
+                          validator(_, value) {
+                            if (!value || getFieldValue('password') === value)
+                              return Promise.resolve();
+                            return Promise.reject(new Error('两次输入的密码不一致!'));
+                          },
+                        }),
+                      ]}
+                    >
+                      <Input.Password
+                        prefix={
+                          <LockOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />
+                        }
+                        placeholder="Confirm Password"
+                        size="large"
+                        style={{ height: 42 }}
+                      />
+                    </Form.Item>
+                    <Form.Item style={{ marginTop: 8 }}>
+                      <Button
+                        type="primary"
+                        htmlType="submit"
+                        block
+                        size="large"
+                        loading={loading}
+                        style={{
+                          height: 42,
+                          background:
+                            'linear-gradient(135deg, #6d69fe 0%, #48a0fa 100%)',
+                          border: 'none',
+                          marginTop: 8,
+                        }}
+                      >
+                        注册
+                      </Button>
+                    </Form.Item>
+                  </Form>
+                ) : (
+                  <div
                     style={{
-                      height: 42,
-                      background: 'linear-gradient(135deg, #6d69fe 0%, #48a0fa 100%)',
-                      border: 'none',
-                      marginTop: 8,
+                      minHeight: 200,
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      color: '#999',
                     }}
                   >
-                    登录
-                  </Button>
-                </Form.Item>
-              </Form>
-            </TabPane>
-
-            <TabPane tab="注册" key="register" disabled={!canRegister}>
-              {canRegister ? (
-                <Form
-                  form={registerForm}
-                  onFinish={handleRegister}
-                  layout="vertical"
-                  style={{ marginTop: 16 }}
-                >
-                  <Form.Item
-                    name="username"
-                    rules={[{ required: true, message: '请输入用户名!' }]}
-                  >
-                    <Input
-                      prefix={<UserOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />}
-                      placeholder="Username"
-                      size="large"
-                      style={{ height: 42 }}
-                    />
-                  </Form.Item>
-
-                  <Form.Item
-                    name="email"
-                    rules={[
-                      { required: true, message: '请输入邮箱!' },
-                      { type: 'email', message: '请输入正确的邮箱!' },
-                    ]}
-                  >
-                    <Input
-                      prefix={<MailOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />}
-                      placeholder="Email"
-                      size="large"
-                      style={{ height: 42 }}
-                    />
-                  </Form.Item>
-
-                  <Form.Item
-                    name="password"
-                    rules={[
-                      { required: true, message: '请输入密码!' },
-                      { min: 8, message: '密码至少8位!' },
-                    ]}
-                  >
-                    <Input.Password
-                      prefix={<LockOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />}
-                      placeholder="Password"
-                      size="large"
-                      style={{ height: 42 }}
-                    />
-                  </Form.Item>
-
-                  <Form.Item
-                    name="confirm"
-                    rules={[
-                      { required: true, message: '请再次输入密码!' },
-                      ({ getFieldValue }) => ({
-                        validator(_, value) {
-                          if (!value || getFieldValue('password') === value) {
-                            return Promise.resolve();
-                          }
-                          return Promise.reject(new Error('两次输入的密码不一致!'));
-                        },
-                      }),
-                    ]}
-                  >
-                    <Input.Password
-                      prefix={<LockOutlined style={{ fontSize: 13, color: '#bfbfbf' }} />}
-                      placeholder="Confirm Password"
-                      size="large"
-                      style={{ height: 42 }}
-                    />
-                  </Form.Item>
-
-                  <Form.Item style={{ marginTop: 8 }}>
-                    <Button
-                      type="primary"
-                      htmlType="submit"
-                      block
-                      size="large"
-                      loading={loading}
-                      style={{
-                        height: 42,
-                        background: 'linear-gradient(135deg, #6d69fe 0%, #48a0fa 100%)',
-                        border: 'none',
-                        marginTop: 8,
-                      }}
-                    >
-                      注册
-                    </Button>
-                  </Form.Item>
-                </Form>
-              ) : (
-                <div style={{ minHeight: 200, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#999' }}>
-                  管理员已禁止注册，请联系管理员
-                </div>
-              )}
-            </TabPane>
-          </Tabs>
+                    管理员已禁止注册，请联系管理员
+                  </div>
+                ),
+              },
+            ]}
+          />
         </div>
       </div>
     </div>

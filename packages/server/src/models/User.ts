@@ -22,7 +22,7 @@ export class UserSettings {
   @prop({ type: () => Types.ObjectId })
   defaultProject?: Types.ObjectId;
 
-  @prop({ _id: false })
+  @prop({ type: EditorSettings, _id: false })
   editorSettings?: EditorSettings;
 }
 
@@ -73,7 +73,7 @@ export class UserClass {
   @prop({ type: Date })
   lastLoginAt?: Date;
 
-  @prop({ _id: false })
+  @prop({ type: UserSettings, _id: false })
   settings?: UserSettings;
 
   // ---- YApi complementary fields ----

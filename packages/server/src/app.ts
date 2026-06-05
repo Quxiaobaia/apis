@@ -3,39 +3,41 @@
  * Registers all plugins, decorators, and routes
  */
 import Fastify from 'fastify';
-import type { FastifyInstance } from 'fastify';
-import { getConfig } from './config/index.js';
-import { AppError } from './utils/errors.js';
+import type { FastifyInstance, FastifyError } from 'fastify';
+import { getConfig } from './config';
+import { AppError } from './utils/errors';
 
 // Plugins
-import mongoosePlugin from './plugins/mongoose.js';
-import jwtPlugin from './plugins/jwt.js';
-import corsPlugin from './plugins/cors.js';
-import rateLimitPlugin from './plugins/rate-limit.js';
-import uploadPlugin from './plugins/upload.js';
-import socketPlugin from './plugins/socket.js';
+import mongoosePlugin from './plugins/mongoose';
+import yapiAuthPlugin from './plugins/yapi-auth';
+import jwtPlugin from './plugins/jwt';
+import corsPlugin from './plugins/cors';
+import rateLimitPlugin from './plugins/rate-limit';
+import uploadPlugin from './plugins/upload';
+import socketPlugin from './plugins/socket';
+import mockRoutePlugin from './plugins/mock-route';
 
 // WebSocket namespaces
-import { setupCollabNamespace, setupNotifyNamespace } from './ws/index.js';
+import { setupCollabNamespace, setupNotifyNamespace } from './ws';
 
 // Routes
-import authRoutes from './routes/auth.js';
-import userRoutes from './routes/user.js';
-import teamRoutes from './routes/team.js';
-import projectRoutes from './routes/project.js';
-import apiGroupRoutes from './routes/api-group.js';
-import endpointRoutes from './routes/endpoint.js';
-import schemaRoutes from './routes/schema.js';
-import environmentRoutes from './routes/environment.js';
-import mockRoutes from './routes/mock.js';
-import versionRoutes from './routes/version.js';
-import requestHistoryRoutes from './routes/request-history.js';
-import globalVariableRoutes from './routes/global-variable.js';
-import testSuiteRoutes from './routes/test-suite.js';
-import docsExportRoutes from './routes/docs-export.js';
-import dataImportRoutes from './routes/data-import.js';
-import testCaseRoutes from './routes/test-case.js';
-import logRoutes from './routes/log.js';
+import authRoutes from './routes/auth';
+import userRoutes from './routes/user';
+import teamRoutes from './routes/team';
+import projectRoutes from './routes/project';
+import apiGroupRoutes from './routes/api-group';
+import endpointRoutes from './routes/endpoint';
+import schemaRoutes from './routes/schema';
+import environmentRoutes from './routes/environment';
+import mockRoutes from './routes/mock';
+import versionRoutes from './routes/version';
+import requestHistoryRoutes from './routes/request-history';
+import globalVariableRoutes from './routes/global-variable';
+import testSuiteRoutes from './routes/test-suite';
+import docsExportRoutes from './routes/docs-export';
+import dataImportRoutes from './routes/data-import';
+import testCaseRoutes from './routes/test-case';
+import logRoutes from './routes/log';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const config = getConfig();
@@ -65,7 +67,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   });
 
   // Global error handler
-  fastify.setErrorHandler((error, request, reply) => {
+  fastify.setErrorHandler((error: FastifyError, request, reply) => {
     // Custom application errors
     if (error instanceof AppError) {
       reply.status(error.statusCode).send({
@@ -99,11 +101,13 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   // Register plugins
   await fastify.register(mongoosePlugin);
+  await fastify.register(yapiAuthPlugin);
   await fastify.register(corsPlugin);
   await fastify.register(rateLimitPlugin);
   await fastify.register(jwtPlugin);
   await fastify.register(uploadPlugin);
   await fastify.register(socketPlugin);
+  await fastify.register(mockRoutePlugin);
 
   // Health check
   fastify.get('/health', async () => {
@@ -128,6 +132,42 @@ export async function buildApp(): Promise<FastifyInstance> {
   fastify.register(logRoutes, { prefix: '/api/logs' });
   fastify.register(docsExportRoutes, { prefix: '/api' });
   fastify.register(dataImportRoutes, { prefix: '/api' });
+
+  // ============================================================
+  // YApi 风格路由（共存方案，与现有 REST 路由互不干扰）
+  // ============================================================
+  const {
+    default: yapiUserRoutes,
+  } = await import('./routes/yapi/user');
+  const {
+    default: yapiGroupRoutes,
+  } = await import('./routes/yapi/group');
+  const {
+    default: yapiProjectRoutes,
+  } = await import('./routes/yapi/project');
+  const {
+    default: yapiInterfaceRoutes,
+  } = await import('./routes/yapi/interface');
+  const {
+    default: yapiColRoutes,
+  } = await import('./routes/yapi/col');
+  const {
+    yapiLogRoutes, yapiFollowRoutes, yapiOpenRoutes, yapiTestRoutes,
+  } = await import('./routes/yapi/misc');
+  const {
+    default: searchRoutes,
+  } = await import('./routes/search');
+
+  await fastify.register(yapiUserRoutes);
+  await fastify.register(yapiGroupRoutes);
+  await fastify.register(yapiProjectRoutes);
+  await fastify.register(yapiInterfaceRoutes);
+  await fastify.register(yapiColRoutes);
+  await fastify.register(yapiLogRoutes);
+  await fastify.register(yapiFollowRoutes);
+  await fastify.register(yapiOpenRoutes);
+  await fastify.register(yapiTestRoutes);
+  await fastify.register(searchRoutes);
 
   // Setup WebSocket namespaces after socket.io plugin is registered
   fastify.ready().then(() => {
